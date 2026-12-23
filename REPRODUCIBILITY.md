@@ -11,7 +11,7 @@ make pdf
 
 `make check` uses Python 3.10 or later and the standard library. It checks citation keys, URL consistency, medians, metric directions and selected calculations. [Source notes](REVISIONS.md) describe the scope of the evidence review.
 
-`make pdf` produces `main.pdf` with latexmk, XeLaTeX and BibTeX. A full TeX Live installation includes the required packages. The build uses the figures in [figures/](figures/) and the section order in [main.tex](main.tex). The [reference PDF](paper/RSI_Golden_Samuel_F_Faria.pdf) is independent of the build.
+`make pdf` produces `main.pdf` with latexmk, XeLaTeX and BibTeX. A full TeX Live installation includes the required packages. The build uses the figures in [figures/](figures/) and the section order in [main.tex](main.tex). The [reference PDF](paper/RSI-Foundations.pdf) is independent of the build.
 
 [references-print.bib](references-print.bib) abbreviates bylines with more than ten authors. To use longer bylines, change the bibliography basename in `main.tex` to `references`. This can affect pagination.
 

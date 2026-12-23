@@ -1,14 +1,18 @@
-[![Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence. Four illustrative generations pass revised search procedures and records of rejected proposals to their successors.](assets/RSI-Recursive-Trace.gif)](paper/RSI_Golden_Samuel_F_Faria.pdf)
+[![Recursive Self-Improvement. Successive agents inherit and revise their improvement procedures. The exponential curve is an illustrative scenario.](assets/RSI-Circuit.gif)](paper/RSI-Foundations.pdf)
 
-**[Paper](paper/RSI_Golden_Samuel_F_Faria.pdf)** · [Figures](figures/README.md) · [Data](data/) · [Bibliography](references.bib) · [Reproducibility](REPRODUCIBILITY.md) · [BibTeX](paper/citation.bib)
+**Samuel Faria** · National Institute for Space Research (INPE)
 
-## Recursive self-improvement
+**[Paper](paper/RSI-Foundations.pdf)** · [Figures](figures/README.md) · [Data](data/) · [Bibliography](references.bib) · [Reproducibility](REPRODUCIBILITY.md) · [BibTeX](paper/citation.bib)
+
+## The Foundations of Self-Transforming Intelligence
 
 An agent rewrites its code and solves a problem it once failed. Has it also become better at revising code?
 
 One way to find out is to give the original and revised agents the same starting program, tools and computational budget. Each may propose changes, test them or keep the program intact. An independent evaluator then compares the programs they select on held-out tasks.
 
 The choice to keep the original matters. [Li et al. (2026, Table 1B)](https://arxiv.org/abs/2612.16674v1) replayed edits to a mathematical grader on a common starting program. [Grading accuracy](data/replay.csv) averaged **42.2%** for the initial editor’s revisions and **50.3%** for the evolved editor’s revisions. The unmodified grader scored **51.8%**. The later editor outperformed its predecessor, yet its revisions still fell short of the original program on average.
+
+[Graphical abstract](assets/RSI-Graphical-Abstract.pdf) · [Animated comparison](assets/RSI-Recursive-Trace.gif)
 
 ## Research questions
 
@@ -22,4 +26,4 @@ The choice to keep the original matters. [Li et al. (2026, Table 1B)](https://ar
 
 ## Citation
 
-Samuel F Faria. *[Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence](paper/RSI_Golden_Samuel_F_Faria.pdf).* National Institute for Space Research (INPE), 17 December 2026.
+Samuel Faria. *[Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence](paper/RSI-Foundations.pdf).* National Institute for Space Research (INPE), 17 December 2026.
