@@ -1,6 +1,4 @@
-[![Recursive Self-Improvement. Successive agents inherit and revise their improvement procedures. The exponential curve is an illustrative scenario.](assets/RSI-Circuit.gif)](paper/RSI-Foundations.pdf)
-
-**Samuel Faria** · National Institute for Space Research (INPE)
+[![Recursive Self-Improvement. Successive agents inherit and revise their improvement procedures. The exponential curve is an illustrative scenario.](assets/RSI-Circuit.png)](paper/RSI-Foundations.pdf)
 
 **[Paper](paper/RSI-Foundations.pdf)** · [Figures](figures/README.md) · [Data](data/) · [Bibliography](references.bib) · [Reproducibility](REPRODUCIBILITY.md) · [BibTeX](paper/citation.bib)
 
