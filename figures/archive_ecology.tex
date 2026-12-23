@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw=linegray,rounded corners=2pt,align=center,text width=4.15cm,minimum height=1.15cm,inner sep=5pt},arr/.style={->,draw=ink,thick}]
+\node[box] (archive) at (0,2.5) {Agent archive\\Solutions and stepping stones};
+\node[box] (env) at (6.1,2.5) {Environment archive\\Tasks and curricula};
+\node[box] (agents) at (0,0) {Candidate agents\\Mutation and adaptation};
+\node[box] (eval) at (6.1,0) {Interaction and evaluation\\Quality, novelty, transfer};
+\draw[arr] (archive)--node[left,font=\footnotesize]{parent selection}(agents);
+\draw[arr] (agents)--(eval);
+\draw[arr] (env)--node[right,font=\footnotesize]{task selection}(eval);
+\draw[arr,teal] (eval.north west)--node[sloped,above,font=\footnotesize]{retain and transfer}(archive.south east);
+\draw[arr,teal] (eval.east)--++(.65,0)|-(env.east);
+\node[font=\footnotesize,text=teal,align=left] at (9.65,1.25) {New\\tasks};
+\draw[arr] (archive.north)--++(0,.6)-|node[pos=.25,above,font=\footnotesize]{candidate skills inform task generation}(env.north);
+\end{tikzpicture}

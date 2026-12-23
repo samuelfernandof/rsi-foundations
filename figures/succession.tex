@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Stealth, font=\small,
+ state/.style={draw=ink,rounded corners=2pt,align=center,minimum height=13mm,text width=30mm,inner sep=5pt},
+ process/.style={draw=teal,rounded corners=2pt,align=center,minimum height=13mm,text width=49mm,inner sep=5pt},
+ arr/.style={->,line width=.6pt,draw=ink}]
+\node[state] (s) at (0,0) {Current system\\$S_t=(p_t,m_t,g_t,v_t,r_t)$};
+\node[process] (loop) at (5,0) {Propose $\to$ evaluate $\to$ retain\\$g_t\quad v_t\quad r_t$};
+\node[state] (next) at (10,0) {Successor\\$S_{t+1}$};
+\draw[arr] (s) -- (loop);
+\draw[arr] (loop) -- (next);
+\draw[arr] (next.north) -- ++(0,1) -| node[pos=.25,above,font=\footnotesize]{Inherited execution and improvement mechanisms} (s.north);
+\node[align=center,font=\footnotesize,text=teal] (data) at (5,-1.3) {Acquired experience $D_t$};
+\draw[arr,draw=teal] (data) -- (loop);
+\node[draw=linegray,align=center,text width=65mm,inner sep=5pt] (ref) at (5,-2.5) {Comparison reference $\K=(\D,J,C,B,H)$};
+\draw[arr,dashed,draw=muted] (ref.west) -| (s.south);
+\draw[arr,dashed,draw=muted] (ref.east) -| (next.south);
+\end{tikzpicture}

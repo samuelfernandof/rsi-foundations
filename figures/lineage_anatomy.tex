@@ -1,0 +1,27 @@
+\begin{tikzpicture}[>=Latex,font=\small,x=1cm,y=1cm,
+cell/.style={minimum width=1.75cm,minimum height=.55cm,draw=linegray,fill=white},
+change/.style={cell,draw=teal,fill=teal!8},arr/.style={->,thick,ink}]
+\foreach \x/\t in {0/0,3/1,6/2,9/3}{
+ \node[font=\bfseries] at (\x,1.1) {$S_{\t}$};
+ \node[font=\footnotesize,text=muted] at (\x,.62) {Accepted state};
+}
+\foreach \y/\name in {0/Executor,-.65/Memory,-1.3/Improver,-1.95/Evaluator}{\node[anchor=east,text=muted] at (-1.1,\y) {\name};}
+\foreach \x/\p/\m/\g/\v in {0/0/0/0/0,3/1/1/0/0,6/1/2/1/0,9/2/3/1/1}{
+ \node[cell] at (\x,0) {$p_{\p}$};
+ \node[cell] at (\x,-.65) {$m_{\m}$};
+ \node[cell] at (\x,-1.3) {$g_{\g}$};
+ \node[cell] at (\x,-1.95) {$v_{\v}$};
+}
+\foreach \x/\y/\txt in {3/0/p_1,3/-.65/m_1,6/-.65/m_2,6/-1.3/g_1,9/0/p_2,9/-.65/m_3,9/-1.95/v_1}{\node[change] at (\x,\y) {$\txt$};}
+\foreach \a/\b in {0/3,3/6,6/9}{\draw[arr] (\a+.95,.05)--(\b-.95,.05);}
+\node[draw=linegray,dashed,align=center,font=\footnotesize] (reject) at (2.7,-3.5) {Rejected candidate\\$\widetilde p,\widetilde g$};
+\draw[->,linegray,dashed] (0,-2.24)--(reject.west);
+\draw[->,linegray,dashed] (reject.east)--(4.85,-3.5)--(4.85,-.65)--(5.08,-.65);
+\node[font=\footnotesize,text=muted,align=center,fill=white] at (4.85,-2.35) {Diagnostic\\memory};
+\draw[->,teal,thick] (6,-1.57)--(7.5,-2.75)--(8.4,-2.75)--(9,-2.35);
+\node[font=\footnotesize,text=teal,fill=white,align=center] at (8,-3.35) {Inherited $g_1$\\produces the next edit};
+\draw[draw=linegray] (-.95,-4.35) rectangle (9.95,-5.05);
+\node[font=\footnotesize] at (4.5,-4.7) {Bridge evaluation: archived $S_0,S_1,S_2,S_3$ under common reference $\mathcal K$};
+\node[font=\footnotesize,text=teal,anchor=west] at (-.95,-5.55) {Tinted cell: changed component};
+\node[font=\footnotesize,text=muted,anchor=east] at (9.95,-6.05) {Diagrammed sequence, not an experiment};
+\end{tikzpicture}

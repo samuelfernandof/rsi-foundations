@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw=linegray,rounded corners=2pt,align=center,minimum height=1.15cm,text width=3.7cm,inner sep=5pt},arr/.style={->,draw=ink,thick}]
+\node[box] (outer) at (0,2.2) {Meta-update procedure\\$\eta\leftarrow G(\eta,\text{evidence})$};
+\node[box] (rule) at (0,0) {Inherited update rule\\$F_\eta$};
+\node[box] (task) at (5.3,0) {Task adaptation\\$\theta_{k+1}=F_\eta(\theta_k,z_k)$};
+\node[box] (eval) at (5.3,2.2) {Cross-task evidence\\Query losses and costs};
+\draw[arr] (outer)--node[left,font=\footnotesize]{trains}(rule);
+\draw[arr] (rule)--node[above,font=\footnotesize]{reused}(task);
+\draw[arr] (task)--(eval);
+\draw[arr] (eval)--(outer);
+\draw[->,teal,very thick,dashed] (task.south)--++(0,-.8)-|node[pos=.25,below,font=\footnotesize,align=center]{Additional recursive transition:\\successor revises $G$} ([xshift=-.65cm]outer.west)--(outer.west);
+\end{tikzpicture}

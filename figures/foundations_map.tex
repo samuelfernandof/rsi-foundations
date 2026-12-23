@@ -1,0 +1,22 @@
+\begin{tikzpicture}[>=Latex,font=\small,
+box/.style={draw=linegray,fill=white,text width=3.3cm,minimum height=1.25cm,align=center,inner sep=5pt},
+arr/.style={->,ink,thick},lab/.style={font=\footnotesize,text=muted,fill=white,inner sep=2pt,align=center}]
+\node[box] (comp) at (0,5) {Computability\\\footnotesize Self-reference;\\undecidability};
+\node[box] (ideal) at (5,5) {Universal\\decision theory\\\footnotesize Priors; expected utility};
+\node[box] (proof) at (0,1.8) {Program logic\\\footnotesize Restricted invariants};
+\node[box] (gm) at (5,1.8) {G\"odel Machines\\\footnotesize Utility-directed rewrites};
+\node[box] (reflect) at (10,1.8) {Reflective reasoning\\\footnotesize Trust; logical uncertainty};
+\node[box,draw=teal] (bounded) at (5,-1.5) {Bounded\\metareasoning\\\footnotesize Search; checking;\\allocation};
+\node[box,draw=teal] (emp) at (5,-4.8) {Empirical\\improvement\\\footnotesize Learning; archives; tools; code};
+\draw[arr] (comp)--node[lab]{Scope of\\decidability}(proof);
+\draw[arr] (ideal)--node[lab]{Objective\\specification}(gm);
+\draw[arr] (proof)--(gm);
+\node[lab] at (2.5,3.0) {Proof\\obligations};
+\draw[arr] (reflect)--(gm);
+\node[lab] at (7.5,3.0) {Successor\\trust};
+\draw[arr] (gm)--node[lab]{Cost of\\justification}(bounded);
+\draw[arr] (bounded)--node[lab]{Implementable\\approximations}(emp);
+\draw[->,teal,dashed] (emp.west)--(-2.2,-4.8)--(-2.2,-1.5)--node[lab]{Observed costs\\and failures}(bounded.west);
+\draw[arr] (ideal.east)--(10,5)--node[lab]{Embedded\\decision maker}(reflect.north);
+\node[lab] at (4,-6.1) {Solid: an analytical interface\qquad Dashed: empirical feedback};
+\end{tikzpicture}

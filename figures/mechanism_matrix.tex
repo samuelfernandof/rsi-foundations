@@ -1,0 +1,19 @@
+\begin{tikzpicture}[font=\footnotesize\sffamily,x=1cm,y=1.23cm,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}]
+\fill[ink!6] (0,0) rectangle (14,1.05);
+\foreach \x/\lab in {1.35/Mechanism,4.15/Retained object,6.95/Selection signal,9.75/Next use,12.55/Recursion question}{\node[align=center,text width=2.6cm,font=\small\bfseries] at (\x,.53) {\lab};}
+\foreach \y in {0,-1.15,-2.3,-3.45,-4.6,-5.75,-6.9}{\draw[linegray] (0,\y)--(14,\y);}
+\foreach \x in {2.8,5.6,8.4,11.2}{\draw[linegray!65] (\x,1.05)--(\x,-6.9);}
+\foreach \y in {-1.15,-3.45,-5.75}{\fill[teal!4] (0,\y) rectangle (14,\y-1.15);}
+\foreach \y/\a/\b/\c/\d/\e in {
+-.575/{Optimizer\\learning}/{Update-rule parameters}/{Training-task losses}/{Adapt a fresh learner}/{Does the meta-update rule change?},
+-1.725/{Prompt\\evolution}/{Prompts and configuration}/{Task scores; execution traces}/{Run the revised program}/{Does search improve or only its output?},
+-2.875/{Skill\\accumulation}/{Executable procedures}/{Environment outcomes}/{Retrieve and execute skills}/{Do skills alter later skill acquisition?},
+-4.025/{Improver\\rewriting}/{Generator code}/{Quality of solutions}/{Generate further improvers}/{Does the change transfer to fresh tasks?},
+-5.175/{Archive\\evolution}/{Candidate population}/{Task fitness; admission rule}/{Select ancestors for mutation}/{Does retained diversity aid future search?},
+-6.325/{Evaluator\\evolution}/{Judge or test machinery}/{Anchored comparisons}/{Rank future candidates}/{Is a score increase externally supported?}}{
+\node[align=left,text width=2.5cm,font=\footnotesize\bfseries] at (1.4,\y) {\a};
+\node[align=left,text width=2.5cm] at (4.2,\y) {\b};
+\node[align=left,text width=2.5cm] at (7,\y) {\c};
+\node[align=left,text width=2.5cm] at (9.8,\y) {\d};
+\node[align=left,text width=2.5cm,text=teal] at (12.6,\y) {\e};}
+\end{tikzpicture}

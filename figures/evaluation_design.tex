@@ -1,0 +1,16 @@
+\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw=linegray,rounded corners=2pt,align=center,text width=3.25cm,minimum height=1.15cm,inner sep=5pt},arr/.style={->,draw=ink,thick}]
+\node[box] (task) at (0,0) {Task-agent search\\Candidate adaptation};
+\node[box] (dev) at (5,0) {Development evaluation\\Repeated feedback};
+\node[box] (meta) at (0,2.1) {Improver selection\\Code; memory;\\policy};
+\node[box] (freeze) at (5,2.1) {Fixed comparison\\Improver and comparator};
+\draw[arr] (meta)--(task);
+\draw[arr] (task)--(dev);
+\draw[arr] (dev.north west)--(meta.south east);
+\draw[arr] (meta)--(freeze);
+\begin{scope}[on background layer]
+\node[draw=linegray,dashed,fit=(task)(dev)(meta)(freeze),inner sep=9pt] (boundary) {};
+\end{scope}
+\node[box,draw=teal] (transfer) at (2.5,-2.2) {Fresh transfer tasks\\Independent final outcomes};
+\draw[arr,teal] (freeze.east)--++(.7,0)|-(transfer.east);
+\node[font=\footnotesize,text=muted,anchor=south] at (2.5,3) {Adaptation boundary};
+\end{tikzpicture}

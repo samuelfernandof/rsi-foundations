@@ -1,0 +1,15 @@
+\begin{tikzpicture}[>=Latex,font=\small]
+\node[text=muted] at (0,2) {Predecessor $A_0$};
+\node[text=muted] at (3.4,2) {Successor $A_1$};
+\node[anchor=east] at (-1.6,1) {Old judge $E_0$};
+\node[anchor=east] at (-1.6,-.4) {New judge $E_1$};
+\foreach \x/\y/\lab in {0/1/s_{00},3.4/1/s_{10},0/-.4/s_{01},3.4/-.4/s_{11}} {
+\node[draw=linegray,minimum width=2.3cm,minimum height=.85cm] at (\x,\y) {$\lab$};}
+\draw[->,ink,thick] (1.25,1)--(2.15,1);
+\draw[->,ink,thick] (1.25,-.4)--(2.15,-.4);
+\draw[->,teal,thick] (0,.5)--(0,.1);
+\draw[->,teal,thick] (3.4,.5)--(3.4,.1);
+\node[draw=teal,minimum width=5.7cm,minimum height=.7cm] (out) at (1.7,-2) {Independent outcomes};
+\draw[->,linegray] (0,-.9)--(out.north west);
+\draw[->,linegray] (3.4,-.9)--(out.north east);
+\end{tikzpicture}

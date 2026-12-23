@@ -1,0 +1,11 @@
+\begin{tikzpicture}[>=Latex,font=\small,arr/.style={->,thick,ink},nd/.style={draw=linegray,minimum width=2.5cm,minimum height=.8cm,align=center}]
+\node[nd] (world) at (0,1.8) {$\Omega$\\Outcomes};
+\node[nd] (old) at (-3,0) {$Z_t$\\Old representation};
+\node[nd] (new) at (3,0) {$Z_{t+1}$\\New representation};
+\node[nd,draw=teal] (value) at (0,-1.8) {$\mathbb R$\\Valuation};
+\draw[arr] (world)--node[above left] {$f_t$}(old);
+\draw[arr] (world)--node[above right] {$f_{t+1}$}(new);
+\draw[arr,teal] (new)--node[above] {$\tau$}(old);
+\draw[arr] (old)--node[below left] {$u_t$}(value);
+\draw[arr] (new)--node[below right] {$u_{t+1}$}(value);
+\end{tikzpicture}

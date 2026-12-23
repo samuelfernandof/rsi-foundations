@@ -1,0 +1,13 @@
+\begin{tikzpicture}[>=Latex,font=\small,x=2.45cm,y=1.65cm]
+\fill[ink!5] (0,0) rectangle (3,3);
+\fill[teal!12] (1/3,3)--(3,3)--(3,1/3)--plot[domain=3:.333333,samples=120] (\x,{1/\x})--cycle;
+\draw[->,ink] (0,0)--(3.2,0) node[below] {$b/a$};
+\draw[->,ink] (0,0)--(0,3.3) node[above] {$c/d$};
+\draw[teal,very thick] plot[domain=.333333:3,samples=120] (\x,{1/\x});
+\foreach \i in {1,2,3}{\draw[linegray] (\i,0)--(\i,-.045) node[below,text=muted] {\i};\draw[linegray] (0,\i)--(-.03,\i) node[left,text=muted] {\i};}
+\node[align=center,font=\footnotesize,text width=2.5cm] at (.62,.46) {Decay of\\local modes\\$bc<ad$};
+\node[align=center,text=teal] at (2.07,2.3) {A growing\\local mode\\$bc>ad$};
+\draw[->,linegray] (2.55,1.28)--(1.67,.6);
+\node[align=left,anchor=west,font=\footnotesize] at (2.0,1.6) {Critical boundary\\$bc=ad$};
+\node[anchor=west,font=\footnotesize,text=muted] at (0,-.6) {$a,d>0;\ b,c\geq0.\quad J=\begin{pmatrix}-a&b\\c&-d\end{pmatrix}$};
+\end{tikzpicture}

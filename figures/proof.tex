@@ -1,0 +1,18 @@
+\begin{tikzpicture}[>=Stealth,font=\small,
+ box/.style={draw=ink,rounded corners=2pt,align=center,minimum height=12mm,inner sep=5pt},
+ arr/.style={->,draw=ink,line width=.6pt}]
+\node[box,text width=27mm] (q) at (0,0) {Candidate rewrite\\$q$};
+\node[box,text width=48mm] (claim) at (4.3,0) {Proof search\\$\T\vdash U(\mathrm{switch}(q))$\\$>U(\mathrm{continue})$};
+\node[box,text width=22mm] (check) at (8.4,0) {Check\\derivation};
+\node[box,text width=20mm] (run) at (11.7,0) {Execute\\switch};
+\draw[arr] (q) -- (claim);
+\draw[arr] (claim) -- (check);
+\draw[arr] (check) -- node[above,font=\scriptsize]{valid} (run);
+\node[align=center,text width=49mm,font=\footnotesize] (theory) at (4.3,1.7) {Axioms: utility, state, hardware,\\environment, and computational cost};
+\draw[arr] (theory) -- (claim);
+\node[align=center,font=\footnotesize,text width=55mm] (cont) at (3.9,-1.6) {Continuation retains the current search,\\including later candidate rewrites};
+\draw[arr,draw=muted] (cont) -- (claim);
+\node[align=center,text width=34mm,font=\footnotesize,text=teal] (bridge) at (11.7,1.7) {Axioms must describe\\the implemented transition};
+\draw[draw=teal,dashed] (theory.east) -- (bridge.west);
+\draw[arr,draw=teal,dashed] (bridge.south) -- (run.north);
+\end{tikzpicture}

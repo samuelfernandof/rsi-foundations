@@ -1,0 +1,14 @@
+\begin{tikzpicture}[>=Latex,font=\small,box/.style={draw=linegray,align=center,minimum height=.85cm,text width=2.7cm},arr/.style={->,thick,ink}]
+\node[box,draw=teal] (research) at (0,0) {Improvement\\procedure};
+\node[box] (proposal) at (4,0) {Candidate\\changes};
+\node[box,draw=teal] (accept) at (8,0) {Accepted\\successor};
+\draw[arr] (research)--(proposal);
+\draw[arr] (proposal)--(accept);
+\draw[arr,teal] (accept.south)--++(0,-1.05)-|node[pos=.25,below] {Inherited improvement capacity}(research.south);
+\node[box] (exp) at (0,2) {Experiments};
+\node[box] (verify) at (4,2) {Verification};
+\node[box] (deploy) at (8,2) {Deployment};
+\draw[linegray] (exp.south)--++(0,-.35)-|(proposal.north);
+\draw[->,linegray] (verify)--(proposal);
+\draw[->,linegray] (deploy)--(accept);
+\end{tikzpicture}
