@@ -1,8 +1,6 @@
-[![Recursive Self-Improvement. Successive agents inherit and revise their improvement procedures. The exponential curve is an illustrative scenario.](assets/RSI-Circuit.png)](paper/RSI-Foundations.pdf)
+[![Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence. Successive agents inherit and revise their improvement procedures. The exponential curve is an illustrative scenario.](assets/RSI-Cover.png)](paper/RSI-Foundations.pdf)
 
 **[Paper](paper/RSI-Foundations.pdf)** · [Figures](figures/README.md) · [Data](data/) · [Bibliography](references.bib) · [Reproducibility](REPRODUCIBILITY.md) · [BibTeX](paper/citation.bib)
-
-## The Foundations of Self-Transforming Intelligence
 
 An agent rewrites its code and solves a problem it once failed. Has it also become better at revising code?
 
