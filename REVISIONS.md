@@ -1,14 +1,14 @@
-# Revision record · 17 December 2026
+# Evidence review · 17 December 2026
 
-The September Golden survey had 221 references. This revision retains their keys. We added 24 distinct works: nine first submitted in November 2026, eleven in December through the search cut-off, and four September/October records that bridge the earlier cut-off. Versions were advanced for Duan et al. (v3), Hyperagents (v2), Harness Updating Is Not Harness Benefit (v2), and Self-Improvements in Modern Agentic Systems (v2). The Weco announcement is now credited to the five named authors and distinguished from their later arXiv report. The two documents are not two independent experiments.
+The survey draws on a selective review of research on recursive self-improvement, agent design, evaluation and transfer. Search dates refer to initial arXiv submissions. The most recent included submission dates to 16 December 2026. An arXiv posting alone does not establish peer review.
 
-This is a selective, theory-led update, not a systematic enumeration. Discovery used arXiv, web and literature searches on recursive self-improvement, self-improving agents, agent harnesses, AI research, evaluation and transfer, followed by targeted record checks. A manuscript counted as new by initial arXiv submission, not the date a search engine indexed it. The latest new record included was first submitted on 16 December. Posting on arXiv is not treated as peer review.
+Version-specific readings include Duan et al. (v3), Hyperagents (v2), Harness Updating Is Not Harness Benefit (v2) and Self-Improvements in Modern Agentic Systems (v2). The Weco announcement and the authors’ subsequent arXiv report describe the same experiment.
 
 ## Scope of the checks
 
-All 245 entries were checked for identity and against the citations and links in the compiled manuscript. The ledger distinguishes 204 arXiv records (20 with selected full-text passages consulted in this update, 184 at record/abstract level), 31 DOI records checked through publisher or bibliographic search results, and ten source pages or opening pages of reports. A check of a DOI or arXiv entry does not certify every claim, every author in long bylines, or the operational availability of every direct download. If a version-specific link was unavailable, the base arXiv record was checked for title and version history. Prior consultation is shown in a separate column. The DOI check_url field is a supporting record; the primary_url field is the citation target. Percentages and intervals supplied by source papers are reported as such. No claim of independent experimental replication is made.
+The [evidence ledger](data/evidence_ledger.csv) distinguishes 204 arXiv records (20 with selected full-text passages consulted in this update, 184 at record/abstract level), 31 DOI records checked through publisher or bibliographic search results, and ten source pages or opening pages of reports. A check of a DOI or arXiv entry does not certify every claim, every author in long bylines, or the operational availability of every direct download. If a version-specific link was unavailable, the base arXiv record was checked for title and version history. Prior consultation is shown in a separate column. The DOI check_url field is a supporting record; the primary_url field is the citation target. Percentages and intervals supplied by source papers are reported as such. No claim of independent experimental replication is made.
 
-## Main empirical changes
+## Interpretation of results
 
 - Sections 1 and 8: interpretation of the 4/26 common-start comparisons in Chen et al. (2610.27610v1), with the claim-specific denominator.
 - Sections 9–12: optimizer policy inheritance, memory during revision versus execution, direct weight edits, and the interpretation of log-odds changes. The meta-analysis estimate quoted in Section 12 is the multi-round subgroup, not the pooled interval over all series.
@@ -18,6 +18,6 @@ All 245 entries were checked for identity and against the citations and links in
 - Sections 18–20: oversight during delegation, the distinction between individual recall and union coverage in FalseLead, and an explicitly proposed four-condition extension of the RSI-Drift comparison.
 - Section 23 and conclusion: repeated transfer with an equal-budget alternative and the option of keeping the parent.
 
-## Production
+## Analytical conventions
 
-The full PDF has 98 A4 pages, 24 numbered sections, four appendices, 19 figures and nine numbered tables. Figure 11 and Tables 1, 3 and 6 are new; the unnumbered appendix tables now have explicit captions. The other plot data were preserved. Appendix C distinguishes allocated rollouts from the point at which the best prompt was found. The value-of-computation expression now conditions on the realized signal. The bibliography uses shortened author lists for long collaborations. The title, byline, affiliation, monochrome contents, text area and color palette were retained.
+Appendix C distinguishes allocated rollouts from the point at which the best prompt was found. The value-of-computation expression conditions on the realized signal.

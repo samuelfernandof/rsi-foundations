@@ -1,33 +1,42 @@
-# Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence
+# Reproducibility
 
-Samuel F Faria · National Institute for Space Research (INPE) · 17 December 2026
+## Manuscript
 
-This is the updated source distribution for the English survey. It retains the original title, section order, typography, page geometry and monochrome contents. The English text, linked PDF and data use the same 245 citation keys. REVISIONS.md documents the changes and the scope of verification.
+Run from the directory containing [main.tex](main.tex):
 
-## Build
+```sh
+make check
+make pdf
+```
 
-From this directory, with a recent TeX Live installation, run:
+`make check` uses Python 3.10 or later and the standard library. It checks citation keys, URL consistency, medians, metric directions and selected calculations. [Source notes](REVISIONS.md) describe the scope of the evidence review.
 
-    latexmk -xelatex -interaction=nonstopmode -halt-on-error main.tex
+`make pdf` produces `main.pdf` with latexmk, XeLaTeX and BibTeX. A full TeX Live installation includes the required packages. The build uses the figures in [figures/](figures/) and the section order in [main.tex](main.tex). The [reference PDF](paper/RSI_Golden_Samuel_F_Faria.pdf) is independent of the build.
 
-Equivalent commands: xelatex main.tex, bibtex main, xelatex main.tex, xelatex main.tex. Use XeLaTeX for the reference pagination. The preamble also supports pdfLaTeX. Installed packages must include Latin Modern, fontspec, microtype, xurl, natbib, titlesec, mathtools and TikZ. All plots are included. No network, web service, research PDF or special font installation is required with a full TeX Live distribution.
+[references-print.bib](references-print.bib) abbreviates bylines with more than ten authors. To use longer bylines, change the bibliography basename in `main.tex` to `references`. This can affect pagination.
 
-The paper uses references-print.bib. Entries with more than ten authors are shortened to six followed by et al. references.bib retains the longer bylines. For the full author lists in print, change the bibliography basename in main.tex to references; pagination will change. The preprint version cited is controlling for a transcribed value. An unversioned arXiv URL resolves to a record that may change.
+## Figures
 
-## Files and consistency checks
+```sh
+python3 -m pip install -r requirements.txt
+make diagrams
+make plots
+```
 
-- sections/ contains the 24 sections and four appendices. The source names for the last three sections reflect their historical insertion order; main.tex controls the numbering.
-- figures/ contains thirteen TikZ diagrams, six numerical plots, and a vector PDF and PNG for every figure.
-- data/evidence_ledger.csv links each cited work to the depth of review during this update, the prior consultation category, and a locator where applicable. data/bibliographic_metadata.json is a companion catalog. Older descriptive fields, including abstracts and historical status, are retained where available; check_december and the ledger describe this review.
-- data/analytical_data.json and data/regime_boundary.csv contain analytical illustrations. data/empirical_data.json contains the GEPA and 200-iteration HyperAgents source values. data/figure_data.xlsx provides these and the original analytical series. The new plot uses data/hyperagents_transfer.csv. The transfer signs and patch effects are in data/rsi4s_deltas.csv and data/replay.csv.
-- Run python check_values.py with Python 3.10 or newer to check citation and URL consistency, medians, metric directions, changes in percentage points and selected arithmetic. It uses the standard library only.
-- To redraw the six numeric plots run python make_figures.py, python make_empirical_figures.py and python make_components.py with NumPy and Matplotlib installed. make_workbook.mjs is optional and uses Node.js and @oai/artifact-tool. The supplied workbook can be read directly.
-- data/source_notes.md documents the SAHOO qualification. REVISIONS.md explains the design and interpretation of the other checks.
+These commands replace the corresponding exports in [figures/](figures/). XeLaTeX and PyMuPDF render the TikZ diagrams. NumPy and Matplotlib regenerate the plots from reported observations and analytical models. The [gallery](figures/README.md) links each figure to its source.
 
-The distribution reconstructs the figures from reported observations and analytical models. It does not contain the agents, model weights or underlying research datasets.
+[Graphical abstract](assets/RSI-Graphical-Abstract.pdf) · [SVG](assets/RSI-Graphical-Abstract.svg) · [PNG](assets/RSI-Graphical-Abstract.png) · [Animation](assets/RSI-Recursive-Trace.gif)
 
-## Standalone artwork
+## Evidence and calculations
 
-Install the optional Python dependencies with `python3 -m pip install -r requirements.txt`. Run `make diagrams` to render the thirteen TikZ diagrams with XeLaTeX and PyMuPDF. Run `make plots` to redraw the six quantitative plots with NumPy and Matplotlib. These commands replace the corresponding exports in figures/. Run `make pdf` to rebuild the manuscript; the compiled document is main.pdf. The original December PDF in paper/ is a fixed reference.
+| Analysis | Inputs |
+|:---|:---|
+| Citation provenance | [Evidence ledger](data/evidence_ledger.csv) · [Bibliographic metadata](data/bibliographic_metadata.json) |
+| Analytical models | [Parameters](data/analytical_data.json) · [Regime boundary](data/regime_boundary.csv) |
+| GEPA and HyperAgents | [Reported results](data/empirical_data.json) · [Component transfer](data/hyperagents_transfer.csv) |
+| Scientific research and grading | [RSI4S contrasts](data/rsi4s_deltas.csv) · [Edit replay](data/replay.csv) |
+| Interpretation | [SAHOO](data/source_notes.md) · [Study design and limitations](REVISIONS.md) |
 
-The following checks are independent of the drawing tools: `make check` requires only Python 3.10+ and the standard library. The source build and the archived PDF may differ in timestamps or PDF identifiers.
+The [workbook](data/figure_data.xlsx) contains the original analytical series and selected empirical data. Regenerating it with [make_workbook.mjs](make_workbook.mjs) requires Node.js and `@oai/artifact-tool`.
+
+The cited paper version determines the value used in each transcription. Recalculating reported contrasts does not reproduce the original training runs or agent evaluations.
