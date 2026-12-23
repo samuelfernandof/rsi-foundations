@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying research manuscript."
+title: "Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence"
+authors:
+  - family-names: Faria
+    given-names: Samuel F
+    affiliation: National Institute for Space Research (INPE)
+version: "2026.12.17"
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Faria
+      given-names: Samuel F
+  title: "Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence"
+  year: 2026
+  month: 12
+  notes: "Research manuscript, 17 December 2026."

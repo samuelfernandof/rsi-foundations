@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\else
+\usepackage{fontspec}
+\fi
+\usepackage{microtype,xurl}
+\usepackage[margin=24mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{graphicx,booktabs,array,tabularx,longtable}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,backgrounds}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{19394C}
+\definecolor{teal}{HTML}{286963}
+\definecolor{muted}{HTML}{596168}
+\definecolor{linegray}{HTML}{BAC2C7}
+\hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,pdftitle={Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence},pdfauthor={Samuel F Faria},pdfsubject={Formal foundations of recursive self-improvement}}
+\urlstyle{same}
+\captionsetup{font=small,labelfont=bf,justification=justified,singlelinecheck=false}
+\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.1ex plus .5ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.6ex plus .4ex}{.7ex}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{.22em}
+\linespread{1.035}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\brokenpenalty=10000
+\setcounter{tocdepth}{2}
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.10}
+\renewcommand{\floatpagefraction}{.70}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\Prov}{\operatorname{Prov}}
+\newcommand{\Succ}{\operatorname{Succ}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Recursive Self-Improvement:\par\vspace{.25em}
+The Foundations of Self-Transforming Intelligence}
+\par\vspace{1.1em}
+{\large Samuel F Faria\textsuperscript{1}\par}
+\vspace{.4em}
+{\normalsize\textsuperscript{1}\,National Institute for Space Research (INPE)\par}
+\par\vspace{.45em}{\small 17 December 2026\par}
+\end{center}
+\vspace{.6em}
+\begin{abstract}
+An agent can solve more problems after revising its code yet remain no better at making the next revision. This distinction motivates a survey of recursive self-improvement (RSI) organized around a comparison: what can two generations of an improvement procedure produce from the same starting system, with the same resources? We examine the conditions under which that comparison has a stable meaning. Universal induction and AIXI specify how to evaluate actions under a prior. G\"odel Machines make the search for a justified rewrite part of the program. Neither construction supplies a general test of improvement for arbitrary programs. In implemented systems, the object passed to a successor may be an optimizer, a program, a memory of failed experiments, or an evaluator. Recent experiments isolate some of their effects. A transferred procedure can recover most of the benefit of transferring an entire agent in mathematical grading, while evolved editors tested on common targets show no consistent advantage across other tasks. We reconcile these findings by distinguishing the quality of an edit, the yield of a search, and the value of a retained successor. In a replay of mathematical grading edits, the later editor improves on the earlier one by 8.1 percentage points while its average revision still falls 1.5 points below the unchanged program. We derive conditions under which the advantage of an improved procedure repays its cost and examine how changing objectives, evaluators and verification capacity constrain claims of sustained acceleration.
+\par\medskip
+\noindent\textbf{Keywords:} recursive self-improvement; self-modifying systems; G\"odel Machines; universal artificial intelligence; reflective reasoning; AI alignment.
+\end{abstract}
+\clearpage
+\begingroup
+\hypersetup{linkcolor=black}
+\small
+\tableofcontents
+\endgroup
+\clearpage
+\input{sections/01_problem}
+\input{sections/02_formalization}
+\input{sections/03_computation}
+\input{sections/04_universal}
+\input{sections/05_proof}
+\input{sections/06_reflection}
+\input{sections/07_resources}
+\input{sections/08_evidence}
+\input{sections/09_metaoptimization}
+\input{sections/10_evolution}
+\input{sections/11_external_state}
+\input{sections/12_data_feedback}
+\input{sections/13_coding_agents}
+\input{sections/14_scientific_research}
+\input{sections/15_embodied_clinical}
+\input{sections/16_comparative_evidence}
+\input{sections/17_semantic_continuity}
+\input{sections/18_corrigibility}
+\input{sections/19_oversight}
+\input{sections/20_longitudinal_evaluation}
+\input{sections/21_acceleration}
+\input{sections/22_long_horizon}
+\input{sections/22_research_agenda}
+\clearpage
+\input{sections/23_conclusion}
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\small
+\setlength{\bibsep}{7pt plus .6pt minus .8pt}
+\bibliographystyle{plainnat}
+\bibliography{references-print}
+\endgroup
+\clearpage
+\appendix
+\input{sections/appendix_a}
+\clearpage
+\input{sections/appendix_b}
+\clearpage
+\input{sections/appendix_c}
+\clearpage
+\input{sections/appendix_d}
+\end{document}

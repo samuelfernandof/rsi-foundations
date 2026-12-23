@@ -1,0 +1,24 @@
+# Local TeX builds
+/main.pdf
+/main.xdv
+/main.synctex.gz
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.xdv
+*.synctex.gz
+# Environments and editors
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
