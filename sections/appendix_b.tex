@@ -1,0 +1,52 @@
+\section{Extended derivations and counterexamples}
+\label{app:derivations}
+
+\subsection{Utility transport, lost distinctions, and decision regret}
+Let $\Omega$ be a common outcome space, $f:\Omega\to Z$ an old representation, and $f':\Omega\to Z'$ a new representation. A necessary and sufficient condition for an exact new utility $u':Z'\to\R$ satisfying $u'\circ f'=u\circ f$ is that $u\circ f$ be constant on every fiber of $f'$. Necessity follows because any two outcomes with the same $f'$ value receive the same $u'$ value. For sufficiency, define $u'(z')$ on the image of $f'$ as the common value of $u(f(\omega))$ for outcomes mapped to $z'$, and extend arbitrarily off that image. This construction is set-theoretic; additional measurability or computational requirements need separate conditions.
+
+A transport map recovering the entire old representation is stronger than this utility-level condition. For example, let outcomes have two binary features $(a,b)$, let $f(a,b)=(a,b)$, and let $u(a,b)=a$. The compressed representation $f'(a,b)=a$ cannot recover $b$, but it preserves this utility exactly through $u'(a)=a$. If the utility instead equals $b$, exact preservation is impossible. A representation can therefore be adequate for one purpose and inadequate for another, even when the underlying compression is identical.
+
+Now let $U$ and $U'$ be integrable utilities with $\sup_{\omega}|U(\omega)-U'(\omega)|\leq e$. Suppose $\pi^*$ maximizes expected $U$ over a shared feasible class $\Pi$, and $\pi'$ is $\eta$-optimal for $U'$. Then
+\begin{align}
+ \E_{\pi^*}U-\E_{\pi'}U
+ &=\bigl(\E_{\pi^*}U-\E_{\pi^*}U'\bigr)
+   +\bigl(\E_{\pi^*}U'-\E_{\pi'}U'\bigr)
+   +\bigl(\E_{\pi'}U'-\E_{\pi'}U\bigr)\\
+ &\leq e+\eta+e.
+\end{align}
+When maxima are not attained, the argument can be written with approximate maximizers and a limiting supremum. Combining this result with the triangle inequality for adjacent utilities gives Equation~\eqref{eq:lineageregret}. The same proof does not establish preservation of the beliefs used to predict outcomes. A policy chosen using the wrong transition model can violate the practical intent of the comparison even when its utility representation is exact.
+
+Ordinal preservation is weaker. Consider outcomes of values $0,1,2$, a certain outcome of value $1$, and a lottery paying $0$ or $2$ with equal probability. The two choices have equal expected value. Under the strictly increasing transformation $h(u)=u^2$ on this domain, the lottery has expected transformed value $2$, while the certain outcome has transformed value $1$. Thus preserving the ranking of individual outcomes can change preferences over lotteries. Positive affine transformations preserve all expected-utility comparisons because expectation is linear. This distinction matters whenever a successor's recalibration changes more than the units of a reward.
+
+\subsection{From local feedback to the regime boundary}
+For the continuous-time model in Equation~\eqref{eq:coupledlocal}, the characteristic polynomial is
+\begin{equation}
+ \det(\lambda I-J)=\lambda^2+(a+d)\lambda+(ad-bc).
+\end{equation}
+With $a,d>0$ and $b,c\geq0$, the discriminant is $(a-d)^2+4bc\geq0$. Both eigenvalues are real. Their sum is negative and their product is $ad-bc$. Consequently, $bc<ad$ implies two negative eigenvalues; $bc=ad$ implies one zero eigenvalue and one negative eigenvalue; and $bc>ad$ implies one positive and one negative eigenvalue. Figure~\ref{fig:regimemap} plots the exact boundary in the dimensionless coordinates $b/a$ and $c/d$.
+
+Below the boundary, all perturbations of this linear system decay asymptotically. On the boundary, a neutral mode persists. Above it, initial states with a component in the unstable mode have a growing component. A state exactly on the stable eigenspace remains an exception. In a nonlinear system the same calculation describes the local linearization near an equilibrium, subject to the usual qualifications at zero eigenvalues. In particular, behavior exactly on the critical boundary cannot generally be inferred from the linearization alone.
+
+Even a positive eigenvalue produces no finite-time divergence in the constant-coefficient model: $z(t)=e^{Jt}z(0)$ is finite at every finite $t$. A nonlinear example such as $\dot C=\alpha C^p$ with $p>1$ has different behavior because its growth rate itself increases with $C$. Substituting one conclusion for the other would change the governing equation. Delays, resource caps, and saturation can each change the characteristic behavior; the regime diagram is explicitly confined to the displayed two-variable system.
+
+In discrete time, the corresponding stability threshold concerns the spectral radius of the transition matrix rather than the sign of a continuous-time eigenvalue. For a fixed finite matrix $M$, $\rho(M)<1$ implies $M^t\to0$. When $\rho(M)>1$, growing modes exist; a particular initial condition must excite one of them to exhibit growth. At $\rho(M)=1$, Jordan structure can matter, so boundedness does not follow from the spectral radius alone. This is why the population scenario in Section~\ref{sec:longhorizon} states an expanding-mode possibility rather than an unconditional population-growth theorem.
+
+\subsection{Selection, cross-evaluation, and a moving ruler}
+The cross-evaluation identity in Equation~\eqref{eq:evaluatordecomposition} is exact because all intermediate terms cancel. Its interpretation requires more than algebra. Suppose $E_1$ adds a constant $k$ to every score from $E_0$ and the agent does not change. Then $s_{11}-s_{00}=k$, the fixed-evaluator agent effect is zero, the evaluator effect is $k$, and the interaction is zero. The entire diagonal gain is a change in the ruler. If instead the new evaluator preferentially rewards a stylistic feature introduced by the new agent, the interaction can be positive even without improvement in independently measured outcomes.
+
+This example does not imply that evaluator changes are undesirable. If the old evaluator penalizes correct but unfamiliar solutions, removing that penalty can improve selection. The four cells reveal which comparisons depend on the revision; they do not adjudicate which evaluator is right. Independent outcomes, certified properties, or appropriately designed new experiments are required for that step. If the old and new scores use different units, a meaningful numerical contrast additionally requires a calibration convention.
+
+A second counterexample concerns endogenous selection. Suppose $n$ candidate improvers have identical true performance, and each evaluation adds independent zero-mean noise. Selecting the candidate with the largest observed score makes the selected score optimistic even though no candidate has a true advantage. Fresh evaluation of the selected candidate can estimate its performance without the same selection bias, provided the fresh sample is independent of selection and represents the target population. Evaluating many descendants with correlated ancestors does not automatically provide $n$ independent observations of transfer.
+
+\clearpage
+\subsection{Sequential evidence and the cost of continuing}
+For completeness, a finite-horizon argument establishes the crossing bound used in Equation~\eqref{eq:ville}. Let $M_n$ be a nonnegative supermartingale with $M_0=1$, and let $T$ be the first time $M_n\geq1/\alpha$. For a fixed $N$, bounded optional stopping gives $\E[M_{T\wedge N}]\leq1$. On $\{T\leq N\}$, the stopped value is at least $1/\alpha$, and elsewhere it is nonnegative. Hence $\Prob(T\leq N)\leq\alpha$. Taking $N\to\infty$ proves the bound. This argument requires the supermartingale property under the full information filtration used to make continuation decisions~\cite{confidence2018,safetest2019}.
+
+An individually valid test for each candidate does not automatically control selection among many candidates. Nor does the optional-stopping argument permit arbitrary changes to a null hypothesis while retaining the same process. The scientific object is the complete adaptive protocol. Logging stopping times and candidate changes helps reconstruct that object, but logging alone does not establish validity.
+
+The verification queue in Section~\ref{sec:longhorizon} has a different status. Its ratio is deterministic offered work under stipulated rates. If $\eta+\gamma>\nu$ and the initial ratio is below one, the crossing time is
+\begin{equation}
+ t_{\mathrm{cross}}=
+ \frac{\log[\mu_0/(\lambda_0w_0)]}{\eta+\gamma-\nu}.
+\end{equation}
+This is the time at which offered work equals capacity in that model. It is not the time at which a deployed system becomes unsafe. A backlog can instead lead to delayed deployment, selective review, or revised proposals. Connecting backlog to risk requires an additional model of the acceptance rule and the errors that escape it.

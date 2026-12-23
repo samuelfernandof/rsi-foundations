@@ -1,0 +1,77 @@
+\section{Resources, metareasoning, and growth dynamics}
+\label{sec:resources}
+
+\subsection{The cost of deciding how to improve}
+
+An ideal planner can be defined by a maximization whose evaluation is computationally unavailable to the machine it describes. Bounded rationality makes this gap part of the problem specification. Simon's account of limited decision makers, the analysis of computational actions by Russell and Wefald, and the concept of bounded optimality developed by Russell and Subramanian provide complementary ways to ask what a system should do with the machinery and time it actually has \cite{simon1955,metareason1991,russell1995}. For RSI, the scarce resource is not only the computation required by a successor. It includes proposing, interpreting, testing, rejecting, and retaining candidate successors.
+
+Let $b$ denote the current information state and let $Y_c$ be the observable result of computation $c$. With the same feasible actions before and after computation, the net value of observing $Y_c$ is
+\begin{equation}
+ \operatorname{VOC}(c\mid b)=
+ \E_{Y_c\mid b}\!\left[\max_a \E[U(a)\mid b,Y_c]\right]
+ -\max_a\E[U(a)\mid b]-\operatorname{cost}(c).
+ \label{eq:voc}
+\end{equation}
+Here $U(a)$ is the random utility of taking action $a$, and cost is measured in the same units. Completion alone need not change the choice. It is the observed result that lets the decision maker condition the action on new information. If computation consumes a deadline, changes the world, or rules out an action, those effects belong in the comparison as well.
+
+Exact evaluation of Equation~\eqref{eq:voc} can itself be expensive. A practical system can use learned estimates, restricted policies, or fixed stopping rules, accepting approximation at the metalevel. Metareinforcement learning offers one route for learning policies over computational actions \cite{callaway2018}. There is no requirement to solve an infinite hierarchy of progressively higher optimization problems before taking a useful step. But the choice of where to stop the hierarchy is a substantive part of the system's performance, and an improvement claim should include its cost.
+
+Boundedness also weakens conclusions obtained for perfectly optimizing self-modifiers. T\v{e}tek, Sklenka, and Gaven\v{c}iak analyze how bounded optimization and other deviations from ideal assumptions can affect self-modification \cite{bounded2021}. Their worst-case results should not be read as a claim that every practical agent necessarily deteriorates at that rate. They show why a small approximation in a decision rule can have a larger effect when the rule is repeatedly used to select its own replacements. The relevant engineering question becomes whether a particular architecture controls that amplification under its actual distribution of tasks and updates.
+
+\subsection{Amortization and the location of the bottleneck}
+
+Meta-improvement has a simple economic threshold even before difficult questions about intelligence arise. Suppose an intervention costs $C>0$ in a common unit of value and provides an expected additional benefit $\Delta>0$ for each of $H$ subsequent comparable improvement opportunities. If the benefit persists unchanged and there are no further costs, its net value is
+\begin{equation}
+ N(H)=H\Delta-C,
+ \qquad N(H)>0\ \Longleftrightarrow\ H>C/\Delta.
+ \label{eq:amortization}
+\end{equation}
+This is an accounting identity under explicit assumptions, not an empirical model of AI research. It explains how a procedure can be a better improver per future use and still be a worse investment over the available horizon. If benefits decay, opportunities differ, or later benefits are discounted, the first term becomes $\sum_{t=1}^{H}d_t\Delta_t$. Resource limits then concern the trajectory of use as well as the quality of the acquired capability.
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=\linewidth]{figures/resources.pdf}
+ \caption{Analytical resource constraints. Left: net value $H\Delta-C$ for $C=20$ and three illustrative per-use benefits; circles mark break-even horizons. Right: total speedup $1/[f+(1-f)/s]$ when a fraction $f$ of baseline iteration time is unaffected by a speedup $s$ in the remaining work. All quantities are dimensionless. Curves are calculated from the displayed equations; they are neither measurements nor forecasts of RSI.}
+ \label{fig:resources}
+\end{figure}
+
+A second threshold concerns the part of the process that improves. Let a fraction $f$ of the baseline time for an improvement cycle be unaffected by an intervention and let the remaining fraction run $s$ times faster. Measured in units of baseline cycle time,
+\begin{equation}
+ T(s)=f+\frac{1-f}{s},\qquad
+ \operatorname{speedup}(s)=\frac{1}{f+(1-f)/s}.
+ \label{eq:bottleneck}
+\end{equation}
+For $f>0$, arbitrarily large $s$ still yields total speedup at most $1/f$. The identity does not assume that the unaffected component must remain fixed forever. It instead identifies what another improvement would need to change. Better code generation may leave training latency, experimental feedback, hardware availability, or evaluation throughput as the limiting component. Figure~\ref{fig:resources} makes both constraints visible without assigning unmeasured values to a real system.
+
+These considerations complicate comparisons based solely on the final score after a number of iterations. Different iterations can consume very different amounts of inference, training, validation, or human intervention. A procedure that reaches a score in fewer generations may still consume more resources overall.\footnote{A generation can include different numbers of proposals, tests, and parallel trials. Generation counts acquire a resource interpretation only through an explicit accounting convention.} Conversely, a more costly intervention can be justified if it improves many future generations. The resource reference in $\K$ must therefore match the claim: sample efficiency, wall-clock speed, total compute, and expected utility are related but distinct quantities.
+
+\subsection{Positive feedback does not select a growth law}
+
+The classic intelligence-explosion argument draws attention to a possible feedback loop in which improved research capability produces further research capability \cite{good1965,chalmers2010,iem2013}. A feedback relation alone does not determine its dynamics. To see this, define a positive scalar index $C(t)$ and assume, purely for analysis,
+\begin{equation}
+ \frac{dC}{dt}=\alpha C^p,\qquad C(0)=C_0>0,\quad\alpha>0.
+ \label{eq:powergrowth}
+\end{equation}
+For $p=1$ the solution is $C(t)=C_0e^{\alpha t}$. For $p\ne1$ it is
+\begin{equation}
+ C(t)=\big[C_0^{1-p}+(1-p)\alpha t\big]^{1/(1-p)}
+ \label{eq:powergrowthsolution}
+\end{equation}
+while the bracket is positive. With $0\le p<1$, growth follows a power law in time, linear when $p=0$; with $p>1$, the idealized solution diverges at
+$t_\ast=C_0^{1-p}/[(p-1)\alpha]$. The divergence is a property of the equation's assumptions. It does not establish that physical capabilities become infinite, that the exponent is stable, or that a scalar index captures heterogeneous capabilities.
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=\linewidth]{figures/dynamics.pdf}
+ \caption{Distinct trajectories compatible with positive improvement. Left: solutions to $\dot C=\alpha C^p$ with $C_0=1$, $\alpha=0.25$, and $p\in\{0.5,1,1.5\}$; the vertical axis is logarithmic and the superlinear case has an ideal singularity at $t_\ast=8$, outside the displayed interval. Right: $x_{n+1}=x_n+a(1-x_n)$ with $x_0=0.1$, $a=0.15$; a positive capability increment accompanies a shrinking gain. Parameters are chosen to illustrate mathematical distinctions. No curve is fitted to empirical AI performance.}
+ \label{fig:dynamics}
+\end{figure}
+
+A bounded discrete example makes the opposite possibility explicit:
+\begin{equation}
+ x_{n+1}=x_n+a(1-x_n),\qquad 0<a<1,\quad0\le x_0<1.
+ \label{eq:saturating}
+\end{equation}
+Its solution is $x_n=1-(1-x_0)(1-a)^n$. Every update improves the index, yet the increment $a(1-x_0)(1-a)^n$ decreases to zero. Positive feedback at one component of a system can coexist with diminishing returns at another; alternatively, the apparent feedback can arise from a fixed procedure acting on a progressively easier residual problem. Neither interpretation can be selected from the existence of an increasing score alone.
+
+The unresolved empirical issue is how the productivity of AI research changes when its inputs, evaluation costs, and opportunity landscape change together. A useful growth model must identify its state variables, the intervention that affects them, and the evidence supporting its functional form. Research productivity should not be inferred from a plotted line that simply assumes how much of the remaining gap future systems will close. The distinction between analytical scenarios and measurements is especially important when an attractive exponential curve is used to connect present agent experiments to claims about long-run RSI.

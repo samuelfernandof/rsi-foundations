@@ -1,0 +1,129 @@
+\section{Comparative evidence and the identification of meta-improvement}
+\label{sec:comparison}
+\subsection{Mechanism, inheritance, and the scope of an observation}
+The preceding systems cannot be ordered on a single scale of recursive intelligence. They modify different objects, operate under different resource constraints, and expose different parts of the improvement process to adaptation. A useful comparison instead asks what persists, how it is used to generate further candidates, and what observation supports the claimed benefit. Table~\ref{tab:mechanisms} organizes representative cases around these questions. The entries describe reported mechanisms and evidential scope, rather than asserting a common experimental standard or independent replication.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.15\textwidth}>{\raggedright\arraybackslash}p{.25\textwidth}>{\raggedright\arraybackslash}p{.26\textwidth}>{\raggedright\arraybackslash}p{.26\textwidth}@{}}
+\caption{Representative mechanisms and the evidence they address. Performance measures and budgets differ across studies; the rows do not constitute a quantitative ranking.}\label{tab:mechanisms}\\
+\toprule
+System & Inherited object & External anchor & Scope of the claim \\
+\midrule
+\endfirsthead
+\toprule
+System & Inherited object & External anchor & Scope of the claim \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+VeLO \citep{velo2022} & Learned optimizer parameters & Losses on optimization tasks & Transfer of a trained update rule; does not require the meta-training algorithm to rewrite itself. \\[.6em]
+GEPA \citep{gepa2025} & Optimized prompts and program configuration & Task evaluation and execution feedback & Prompt-search efficacy under specified rollout budgets; task gains differ across benchmarks. \\[.6em]
+Voyager \citep{voyager2023} & Executable skill library & Interaction with Minecraft & Accumulation and reuse of skills within an environment; retrieval and execution remain necessary. \\[.6em]
+STOP \citep{stop2024} & Code for a program improver & Utility functions on programming tasks & A generated improver is reused as an improver; transfer is tested on selected new tasks. \\[.6em]
+DGM \citep{dgm2025} & Archive of agent implementations & Software benchmarks and tests & Empirical self-modification and archive search; evaluator validity limits interpretation. \\[.6em]
+Hyperagents \citep{hyper2026} & Task agent and meta-agent code & Multiple task domains and transfer experiments & Editable improvement machinery and measured transfer; specific endpoint differences can remain uncertain. \\[.6em]
+RQGM \citep{rqgm2026} & Agent and evaluation machinery & Research-task evaluations & Evaluator evolution changes the meaning and comparability of selection scores. \\[.6em]
+HELIX \citep{helix2026} & Model parameters and source-traceable harness & Verified trajectories and downstream tasks & Joint inheritance requires separating component effects from compatibility effects. \\[.6em]
+A-Evolve-Training \citep{aevolve2026} & Post-training products and research policy & Development and external model evaluations & A scaled research loop and reported proxy correction; broad productivity transfer remains a further claim. \\*[.6em]
+VLAW \citep{vlaw2026} & World model and action policy & Real-world robot rollouts & Coupled model--policy improvement grounded by physical data, with task-specific transfer limits. \\
+\end{longtable}
+
+A structural classification is informative but insufficient. Making a component editable enlarges the space of possible successors; it does not establish that useful edits will be found. Retaining a successful edit establishes persistence; it does not establish that the edit improves the production of subsequent edits. Demonstrating an improved production process on the training distribution establishes a local effect; it does not establish transfer, long-run compounding, or favorable resource scaling. These implications fail for different reasons and require different controls.
+
+Lin et al.~\cite{updatebenefit2026} distinguish the ability to write a useful revision from the ability to exploit it. A model may write excellent tool instructions that a weaker executor cannot follow. Conversely, an executor may repair defects in poor instructions without ever changing the instructions themselves. Crossing the writer with the executor, as in Section~\ref{sec:externalstate}, makes these possibilities observable.
+
+Figure~\ref{fig:mechanismmatrix} compares the functional mechanisms behind these cases. Its final column identifies the further question needed to connect each mechanism to effective recursion; it is not a categorical judgment that the mechanism already satisfies that requirement.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{.98\linewidth}{!}{\input{figures/mechanism_matrix}}
+\caption{Mechanisms compared through the objects retained and the uses they enable. Representative sources include learned optimizers, GEPA, Voyager, STOP, DGM, and RQGM~\cite{learnopt2016,gepa2025,voyager2023,stop2024,dgm2025,rqgm2026}. Rows describe analytical patterns, which can coexist in one system. No autonomy score or quantitative ranking is assigned.}
+\label{fig:mechanismmatrix}
+\end{figure}
+
+\subsection{The value of an edit and the yield of a search}
+\label{sec:edityield}
+
+Surina et al.~\cite{waiting} compared initial and evolved editors on the same targets across five models and three benchmarks. Validation performance improved during self-modification, yet the evolved editors did not consistently produce better edits. They often used fewer tokens per edit. How can that result coexist with the transfer of a productive generator in Figure~\ref{fig:components}?
+
+Let $X$ denote the change in a fixed target's score after one proposed edit. Write $F$ for its cumulative distribution function. Suppose, for illustration, that proposals are independent draws from $F$, the unchanged target can be kept, and evaluation ranks candidates without error. For $m$ proposals the expected gain from keeping the best is
+\begin{equation}
+ \E\!\left[\max(0,X_1,\ldots,X_m)\right]
+       =\int_0^\infty \left[1-F(x)^m\right]\,dx .
+ \label{eq:edit-yield}
+\end{equation}
+Indeed, the maximum is at most $x\geq0$ precisely when every proposal is at most $x$. Integrating the complementary probability gives the expectation for integrable gains. A reduction in cost can increase $m$ without changing $F$. And even at a fixed $m$, the mean of $X$ can be a poor guide to the gain from search.
+
+For example, one editor always adds one point. Another adds ten points with probability $0.1$ and otherwise leaves the score unchanged. Both average one point per proposal. With five independent attempts on the same starting target, the first still adds one point; the second yields $10(1-0.9^5)\simeq4.10$ points in expectation. No recursion occurs in this example. A result at 50 iterations can reflect discovery of a rare useful edit, its retention, or a sequence of dependent changes. Real editors also change their own targets, and real tests can select a lucky measurement. Equation~\eqref{eq:edit-yield} supplies a control case, not a fitted model of either study.
+
+\subsection{Repairs and regressions on a common target}
+\label{sec:patchreplay}
+
+A second distinction concerns the sign of the effect. For each item $i$, let $p_i$ be the fraction of repeated evaluations on which the parent succeeds, and let $c_i$ indicate success by a candidate. Following Li et al.~\cite{errorbook}, write
+\begin{equation}
+ G=\frac1n\sum_i c_i(1-p_i),\qquad
+ L=\frac1n\sum_i (1-c_i)p_i,\qquad
+ G-L=\frac1n\sum_i(c_i-p_i).
+ \label{eq:repairloss}
+\end{equation}
+Both terms use all $n$ items as the denominator. They are not conditional rates among past failures and past successes. The identity follows by cancellation, even when the parent responds inconsistently.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Source of edits & Accuracy & Gain $G$ & Loss $L$ & Net vs.\ parent\\
+\midrule
+Initial meta-agent & 42.2\% & 10.5\% & 20.1\% & $-9.6$ pp\\
+Evolved meta-agent & 50.3\% & 16.3\% & 17.8\% & $-1.5$ pp\\
+\bottomrule
+\end{tabular*}
+\caption{Replay on 157 unseen mathematical grading problems. The common parent scores 51.8\%. The final column is in percentage points. Source: Li et al.~\cite{errorbook}, Table~1B, IMO-Confirm. Values summarize the reported patch groups.}
+\label{tab:repairloss}
+\end{table}
+
+The evolved editor beats its predecessor by $8.1$ percentage points in net change, yet its average edited agent still scores $1.5$ points below the unedited parent. The apparent paradox is a change of comparator. The first comparison favors the evolved editor if an edit must be made. The second leaves a reason to keep the parent. Choosing among individual patches requires a test that can distinguish a real gain from a favorable draw.
+
+There is also variation without an edit. Repeating the unchanged parent gives a reported loss of $13.0\%$ under the study's disagreement measure. The authors find a clearer difference in gains than in losses ($p=0.1041$ for the loss contrast). Subtracting the same noise estimate from both losses leaves the between-editor contrast unchanged. It does not tell us which regressions were caused by the code change. GUARD addresses a related selection problem by tracking previously satisfied checks that a revision breaks \citep{guardnew}. A check written by the system can miss a fault shared by both revisions; independent replay remains informative.
+
+\subsection{Evaluation as an adaptive information channel}
+A held-out dataset can serve several roles, only some of which remain held out from the complete research process. If a task agent never reads validation examples but its improver repeatedly receives validation scores, the examples still influence the lineage through selection. If a human uses test results to redesign the improver, the human is another path through which information enters. The relevant boundary therefore encloses the whole adaptive process whose generalization is being claimed.
+
+\begin{figure}[t]
+\centering
+\input{figures/evaluation_design.tex}
+\caption{Information boundaries for a meta-improvement experiment. Development outcomes may guide both task-agent and improver selection. Transfer evidence is strongest when a new task collection is introduced only after those choices are fixed. Revealing transfer outcomes for further revisions moves that collection into the adaptation process; a subsequent transfer claim then needs fresh evidence. This is a conceptual design, not a diagram of a particular benchmark.}
+\label{fig:eval-boundary}
+\end{figure}
+
+Suppose a development process selects an improver $M^\star$ and comparator $M_0$ before observing independent evaluation tasks $T_1,\ldots,T_n\sim\mathcal{P}_{\mathrm{eval}}$. For an independently drawn experimental seed $\omega_i$, let
+\begin{equation}
+ d_i=J\!\left(M^\star,A_0,T_i,B;\omega_i\right)
+       -J\!\left(M_0,A_0,T_i,B;\omega_i\right),
+ \qquad \widehat\Delta=\frac{1}{n}\sum_{i=1}^n d_i.
+ \label{eq:transfer-estimator}
+\end{equation}
+Here $J$ measures the result of running an improvement procedure from a common initial agent $A_0$ under budget $B$. Pairing the random seeds is an experimental choice; it can reduce variance when the induced outcomes are positively correlated. Under independent tasks and seeds, finite expectations, and no selection using this evaluation sample, $\widehat\Delta$ is an unbiased estimator of the corresponding mean transfer effect conditional on the development history. This elementary statement does not apply unchanged after repeatedly selecting $M^\star$ on the same evaluation tasks.
+
+Multiple runs on one task estimate a different source of variation from one run on many tasks. Treating every generated candidate as an independent replicate is particularly misleading when candidates share ancestors, prompts, data, or evaluators. For claims about new domains, domain variation must enter the design; for claims about stochastic reliability, repeated runs must enter it. A narrow confidence interval over seeds cannot compensate for an unrepresentative task sample. Reporting the individual task outcomes, as in Figure~\ref{fig:gepaevidence}, makes some of this heterogeneity visible without pretending to resolve it.
+
+Evaluator changes require an additional control. If a system revises its test suite, reward function, or judge, a score at time $t+1$ may no longer measure the same quantity as a score at time $t$. Re-evaluating archived candidates under both evaluator versions can reveal rank reversals and score-scale changes. It cannot prove that the newer evaluator is correct, but it can distinguish apparent progress caused by changing the ruler from progress that survives a common ruler. Where an external target is available, the decisive comparison concerns that target rather than agreement among the system's own evaluators.
+
+\subsection{Trajectories, resource frontiers, and negative evidence}
+SEA-Eval and SEA-Gym explicitly move evaluation toward persistent agents and sequential experience \citep{seaeval2026,seagym2026}. This direction is necessary because an endpoint can hide a costly or unstable learning trajectory. Their operational metrics should nevertheless be interpreted within their task designs. Falling token use at a stable success rate can indicate useful experience reuse, but it is not sufficient evidence of alignment, recursive modification of the improver, or an indefinitely improving learning curve. Similarly, monotonic improvement is not necessary for a useful exploratory procedure: a system can spend resources on an informative failure that improves later search.
+
+SelfImprove-Bench uses generated game scenarios to vary the demands on exploration, planning and reasoning \citep{selfbench}. A new instance of a familiar game tests sensitivity to particular states. A change to its rules tests a different kind of reuse. Reports should identify which features the generator holds fixed, because a procedure can exploit a shared rule while transferring poorly to another game.
+
+For a fixed task population and evaluation protocol, a resource frontier can be written as
+\begin{equation}
+ F_M(B)=\sup_{\rho\in\mathcal{R}_M(B)}\E[J(A_\rho)],
+ \label{eq:frontier}
+\end{equation}
+where $\mathcal{R}_M(B)$ is the set of admissible run configurations of procedure $M$ within budget $B$, and $A_\rho$ is the resulting agent. This is a conceptual population frontier, not a quantity identified by taking the maximum of noisy benchmark scores. An empirical comparison samples a finite set of configurations and must account for the selection used to choose among them. Meta-improvement can move the frontier upward, shift useful performance toward smaller budgets, or improve reliability at a similar mean. These effects are related but not equivalent.
+
+The budget must include the components relevant to the claim. Search tokens, accelerator time, data acquisition, compilation, verification, rejected candidates, and human intervention can all contribute. Wall-clock time also depends on parallelism and queueing, while dollar costs depend on prices and service arrangements. A rollout count is useful when rollouts are comparably defined; it is not a universal compute unit. Consequently, the GEPA comparison in this survey preserves allocated rollouts as the reported budget and does not convert them into a claim about equal FLOPs or total monetary cost.
+
+HarnessWorld illustrates the difference between counting executions and paying for them. On AppWorld, a model predicting the consequences of prospective edits reduces scored executions from 8,634 to 3,234 compared with full evaluation. End-to-end GPU time falls from 162.6 to 90.7 hours \citep{harnessworld}. The two reductions are $62.5\%$ and $44.2\%$, respectively. More revealingly, a single-step alternative uses exactly the same 3,234 scored executions, yet consumes 13.4 fewer GPU hours and attains a score 7.8 percentage points lower on the study's task goal completion metric. Neither the number of executions nor the cost of a single proposal orders these methods by the quality of the retained agent.
+
+KernelBench and SOL-Bench illustrate the need for correctness and performance evaluation at the level of an executable computational artifact \citep{kernelbench2025,solbench2026}. Workspace-oriented and test-time evolution studies extend attention to persistent operating state and deployment-time adaptation \citep{workspace2026,testtime2026}. Across these settings, an improvement measured on the selected local workload may disappear under different shapes, dependencies, resource limits, or task sequences. Such a result is valuable negative evidence about the scope of transfer. It should narrow the claim rather than be hidden by an aggregate success story.
+
+The resource that determines the frontier depends on the use of the resulting program. Li et al.~\cite{tokeneff} study revisions intended to reduce tokens per completed task with the base model fixed. Of the 15 method--benchmark pairs for which candidates reached testing in both repetitions, three used fewer tokens at equal or higher mean test quality. This denominator excludes pairs that did not reach that comparison. A user running a selected revision many times may recoup an expensive search; a user facing a single new task may prefer the original.

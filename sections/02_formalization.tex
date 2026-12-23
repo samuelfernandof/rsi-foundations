@@ -1,0 +1,84 @@
+\section{Systems, successors, and comparison}
+\label{sec:formal}
+
+\subsection{A state that includes the means of change}
+
+Let $t$ index improvement rounds, rather than individual actions within a task. Write a system state as
+\begin{equation}
+ S_t=(p_t,m_t,g_t,v_t,r_t),
+ \label{eq:state}
+\end{equation}
+where $p_t$ denotes the task-execution program, $m_t$ its persistent information, $g_t$ the effective mechanism proposing modifications, $v_t$ the developmental evaluator, and $r_t$ the rule that selects and retains candidates. These components describe functional roles. They need not correspond to independent software modules: a single neural model may implement several roles, and its weights may belong to the state used by each. A change in effective proposal behavior can therefore occur without editing the source code of a proposal routine.
+
+During a round, the system obtains experience $D_t$, generates candidate changes, evaluates them, and retains a successor. A schematic stochastic transition is
+\begin{equation}
+ D_t\sim A(S_t,E_t;B_t^{\mathrm{acq}}),\qquad
+ \Delta_t\sim g_t(S_t,D_t;B_t^{\mathrm{search}}),\qquad
+ S_{t+1}=r_t\!\left(S_t,\Delta_t,v_t(S_t,\Delta_t,D_t)\right).
+ \label{eq:transition}
+\end{equation}
+Here $E_t$ denotes the available environment and $B_t$ the resources allocated to the round. Acquisition $A$ can include interaction, retrieval, experimentation, or task generation. Its arguments make clear that new experience can depend on what the system already knows and can do. Rejection is represented by retaining the relevant components of $S_t$. Recording a rejected proposal can still alter memory, so rejection of code and absence of learning are distinct events.
+
+This decomposition extends the improvement-loop analysis of Duan et al. while retaining its emphasis on persistence and later reuse \citep{duan2026}. It also accommodates older meta-learning constructions. A learned optimizer changes parameter updates; a learned initialization changes subsequent adaptation; a recurrent meta-learner can implement an adaptation procedure in its hidden dynamics \citep{learnopt2016,maml2017,rl2_2016,wang2016}. Whether these mechanisms instantiate recursion depends on which effective procedure changes and whether the changed procedure is used to produce later changes. Their presence alone does not settle the productivity of that recursion.
+
+\begin{figure}[t]
+\centering
+\input{figures/succession.tex}
+\caption{The successor relation has two feedback paths. Task experience changes the executing system; inherited changes to proposal, evaluation, or retention can also alter the next improvement round. The reference used to compare versions is represented separately. Dashed arrows indicate assessment, not feedback supplied to the improver. The separation is analytical: an implementation must establish the actual information and write boundaries.}
+\label{fig:succession}
+\end{figure}
+
+Figure~\ref{fig:lineageanatomy} expands this transition into a possible lineage. It distinguishes unchanged components, accepted modifications, diagnostic information from rejected candidates, and the later use of an inherited improver.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/lineage_anatomy}
+\caption{A stipulated lineage with component-level inheritance. Tinted cells change relative to the preceding accepted state. The first transition changes execution and memory; the next changes the improver; the final transition uses that inherited improver while revising execution, memory, and evaluation. Rejected artifacts can contribute diagnostic memory without becoming the accepted executor. The retention rule is omitted from the displayed rows for readability; no change to it is implied.}
+\label{fig:lineageanatomy}
+\end{figure}
+
+\subsection{A reference for the word improvement}
+
+An accepted candidate need not be an improvement in the intended sense. Acceptance is a decision made by $v_t$ and $r_t$; improvement is a relation evaluated against a stated reference. We write that reference as
+\begin{equation}
+ \K=(\D,J,C,B,H),
+ \label{eq:reference}
+\end{equation}
+where $\D$ is a task or environment distribution, $J$ a performance functional, $C$ a set of admissibility conditions, $B$ a resource specification, and $H$ an evaluation horizon. This notation is an accounting device. It makes explicit the quantities that must be held fixed, or whose change must be modeled, for two reported outcomes to be comparable.
+
+For a simple example, $J_{\K}(S)$ may be the probability of solving a task drawn from $\D$ within a fixed execution budget. A faster system and a more accurate system can then be compared by a performance curve across budgets. If evaluation instead charges for development and deployment together, the comparison changes. A procedure that spends substantial computation to discover a reusable optimization may be unattractive for one task and highly productive over many deployments. There is no contradiction: the relevant horizon and cost functional differ.
+
+The reference need not be immutable throughout the life of a research program. New tasks and better measurements are often necessary. However, changing $\K$ changes the interpretation of historical differences. An evaluator update that fixes a false positive can reduce the reported score of an unchanged agent. Conversely, a permissive evaluator can make an unchanged agent appear stronger. Historical comparisons then require bridge evaluations, retained artifacts, or another explicit measurement model. Reward-tampering analyses clarify why the channel producing a numerical signal must be separated from the consequences that the signal is intended to represent \citep{tampering2021}.
+
+\subsection{Four claims about recursion}
+
+Persistence means that a change survives the episode in which it was produced. Structural recursion means that an inherited change affects a mechanism used to generate, assess, or retain a later successor. Effective recursion means that the changed mechanism yields better successor outcomes under a specified comparison. Acceleration means that an appropriate measure of progress per unit time or resource increases across rounds. These claims can be studied independently. Persistence is a property of state transfer; structural recursion additionally concerns causal use; effectiveness is a comparative outcome; acceleration concerns a trajectory.
+
+To compare two improvers, let $\Succ(g;s,D,B)$ be the successor obtained by running improver $g$ from a compatible initial state $s$, with admissible experience $D$ and total development budget $B$. Define
+\begin{equation}
+ \mathcal{I}_{\K}(g;s,D,B)
+ =\E\!\left[J_{\K}\bigl(\Succ(g;s,D,B)\bigr)-J_{\K}(s)\right].
+ \label{eq:improvementfunctional}
+\end{equation}
+The expectation includes proposal randomness, training randomness, and evaluation randomness where appropriate. A controlled test of meta-improvement compares $\mathcal{I}_{\K}(g';s,D,B)$ with $\mathcal{I}_{\K}(g;s,D,B)$. It does not compare successors generated from different starting capabilities and attribute the entire difference to the improver.
+
+The expression requires compatible interventions. If a proposed $g'$ only functions with a new memory representation, exchanging $g$ while leaving an incompatible memory unchanged does not isolate a meaningful natural component. One may instead compare complete compatible packages and report that broader intervention. This restriction prevents a formal decomposition from being mistaken for an experimentally available manipulation. It is particularly relevant when model parameters implement both task execution and improvement behavior.
+
+\begin{proposition}[Structural recursion without effective gain]
+There exist systems whose inherited improvement procedure changes and governs every subsequent round, while their task performance and expected improvement productivity remain constant.
+\end{proposition}
+\begin{proof}
+Let two proposal procedures $g^{(0)}$ and $g^{(1)}$ search the same two candidates in opposite orders and always evaluate both within the same budget. Let the retention rule choose the same maximizing candidate independently of evaluation order. At each round, the system installs the other proposal procedure. The inherited search order changes the next round's execution, but the candidate set, selected successor, and total cost remain the same. Therefore $J_{\K}$ and $\mathcal I_{\K}$ remain constant.\end{proof}
+
+The construction is deliberately elementary. It isolates the additional empirical burden carried by the word ``improvement.'' A visible change to an optimizer is insufficient, even when the change is invoked and all relevant code is available. A corresponding counterexample to acceleration is any sequence with positive but diminishing gains. If $J_t=1-2^{-t}$, every round improves performance, yet the increment $J_{t+1}-J_t=2^{-(t+1)}$ decreases. A finite collection of successful updates therefore does not identify an explosive regime.
+
+\subsection{Inheritance is a relation between meanings}
+
+The most demanding form of continuity concerns representation. Suppose an objective $U_t$ is expressed over states $Z_t$, while a successor reasons over a different state space $Z_{t+1}$. An appropriate preservation condition requires a semantic correspondence $\phi:Z_{t+1}\to Z_t$ and a relation such as
+\begin{equation}
+ U_{t+1}(z')=U_t\bigl(\phi(z')\bigr)
+ \label{eq:ontology}
+\end{equation}
+on the relevant states, or a justified approximation when exact correspondence is unavailable. Preserving the bytes encoding an objective does not establish this relation: the interpreter, data schema, units, or referents may change. Conversely, changing the bytes can preserve the intended objective under a correct translation.
+
+This is a direct reason to connect RSI with program semantics and the ontology-identification problem discussed in agent foundations \citep{hoare1969,agenda2017,dewey2011}. An improvement in prediction can reveal distinctions absent from the predecessor's world model. The system must then decide how earlier preferences apply to those distinctions. Equation~\eqref{eq:ontology} states a compatibility requirement, not a general solution: the mapping may be non-unique, lossy, or unavailable. These are substantive difficulties in defining a stable successor relation, and they remain even if every low-level computation is executed correctly.

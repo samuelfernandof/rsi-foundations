@@ -1,0 +1,85 @@
+\section{Evidence records and experimental interpretation}
+\label{app:evidence}
+
+The empirical figures use published aggregates and, where available, individual runs. The following records specify what each number measures. The accompanying data files preserve the values used in the calculations.
+
+\subsection{GEPA: task outcomes and allocated search budgets}
+Table~\ref{tab:geparecord} reproduces the quantities used in Figure~\ref{fig:gepaevidence} from Table 1 of the consulted version of GEPA~\cite{gepa2025}. Each score retains the source task's metric on its reported 0--100 scale. The rollout budgets describe the allocated optimization resources; they are not converted into common FLOPs or monetary cost. The budget row is headed GEPA (+Merge); the scores are those of GEPA alone. For IFBench, the authors distinguish the 678 rollouts needed to find the best prompt from the 3,593 allocated. No intervals are given for these entries.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Task & GRPO score & GEPA score & GRPO rollouts & GEPA rollouts\\
+\midrule
+HotpotQA &43.33&62.33&24,000&6,871\\
+IFBench &35.88&38.61&24,000&3,593\\
+HoVer &38.67&52.33&24,000&7,051\\
+PUPA &86.66&91.85&24,000&2,426\\
+AIME-2025 &38.00&32.00&24,000&1,839\\
+LiveBench-Math &51.26&51.95&24,000&1,839\\
+\bottomrule
+\end{tabular}
+\caption{Source values for the GEPA comparison. Version 2, Table 1, PDF page 8; the base model is Qwen3 8B. The entries support task-specific comparisons and do not constitute a pooled estimate of RSI productivity.}
+\label{tab:geparecord}
+\end{table}
+
+A lower allocated rollout budget and a higher task score are informative together, but their interpretation remains conditional on the cost of a rollout, feedback access, and the task. The comparison does not show that GEPA's own search procedure became more productive through recursive modification. It demonstrates the efficacy of the reported prompt-search mechanism under its protocol. Testing improved search capacity would require retaining and comparing a changed search procedure on fresh problems.
+
+\subsection{HyperAgents: transfer at two horizons}
+Version 2 of HyperAgents~\cite{hyper2026} reports two experiments with different outcomes. At 50 iterations the generator stays fixed during evaluation. At 200 iterations both components can evolve. The former measures improvement from a starting point; the latter measures the selected agent's test score.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular*}{.95\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Transferred & Run 1 & Run 2 & Run 3 & Run 4 & Run 5 & Median\\
+\midrule
+Neither & 0.00 & 0.01 & 0.00 & 0.00 & 0.13 & 0.000\\
+Task agent only & 0.56 & 0.10 & 0.00 & 0.00 & 0.19 & 0.100\\
+Meta-agent only & 0.66 & 0.63 & 0.57 & 0.55 & 0.62 & 0.620\\
+Both & 0.63 & 0.63 & 0.60 & 0.54 & 0.63 & 0.630\\
+\bottomrule
+\end{tabular*}
+\caption{Test gains at 50 iterations in source order. Zhang et al.~\cite{hyper2026}, Appendix D.5, Table~4. Each row contains five results, not 50 independent observations.}
+\label{tab:hyper50}
+\end{table}
+
+\clearpage
+For full transfer versus no transfer the authors report $p<0.05$ at 50 iterations. All five full-transfer gains exceed the largest gain without transfer. The authors name the Wilcoxon signed-rank test. Its exact interpretation depends on the tail and calculation convention.\footnote{For five nonzero paired differences, the exact sign randomization under the symmetric null assigns probability $2^{-5}$ to each sign vector. Both extremes count in the usual two-sided test, so its smallest attainable $p$ is $2/32=0.0625$. A one-sided calculation or a large-sample approximation can differ. We preserve the reported inequality as an attribution; we cannot reproduce it as an exact two-sided test on five pairs.} This test does not establish significance for the meta-agent alone.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Initialization & Median & Lower 95\% bound & Upper 95\% bound & Runs\\
+\midrule
+Original &0.610&0.510&0.680&5\\
+Transferred &0.640&0.550&0.720&5\\
+\bottomrule
+\end{tabular}
+\caption{Source values for the 200-iteration HyperAgents endpoint plot. The task is Olympiad-level mathematical grading; best agents are selected through validation. The source uses 1,000 bootstrap resamples and reports Wilcoxon signed-rank $p>0.05$.}
+\label{tab:hyperrecord}
+\end{table}
+
+Overlap of intervals for separate medians is not a paired test. The 200-iteration comparison does not establish equivalence, and the pairs at 50 iterations cannot be used to reanalyze it.
+
+\subsection{What stronger claims would require}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.22\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}>{\raggedright\arraybackslash}p{.36\linewidth}@{}}
+\caption{Evidence needed to extend a claim beyond the original comparison.}\label{tab:appendixc}\\
+\toprule
+Observation & What it can support & Additional comparison for a stronger claim\\
+\midrule
+\endfirsthead
+\toprule Observation & What it can support & Additional comparison for a stronger claim\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+A retained skill succeeds when called & Persistence and successful execution in the tested context & Test whether the skill changes later acquisition, with retrieval and executor compatibility controlled.\\[.7em]
+An edited improver generates better solutions & A local effect of the retained development procedure & Freeze selection, compare to the predecessor on fresh tasks, and charge the full development budget.\\[.7em]
+An archive finds a better descendant & Productive search under the reported admission policy & Compare diverse and restricted archives with matched resources and control the evaluation history.\\[.7em]
+A revised judge raises selected scores & Dependence of selection on evaluator revision & Cross-score archived agents and adjudicate disagreements against an independent reference.\\[.7em]
+A successor improves after repeated rounds & A beneficial observed trajectory & Compare resource-normalized gains across rounds and retain failed runs and selection history.\\[.7em]
+A research workflow produces more code & Increased measured artifact output & Measure independently useful research results under a counterfactual that includes human and infrastructure changes.\\
+\end{longtable}

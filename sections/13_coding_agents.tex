@@ -1,0 +1,63 @@
+\section{Self-modifying coding agents and recursive transfer}
+\label{sec:coding}
+
+\subsection{An executable target with layered evaluation}
+
+Software engineering offers a favorable setting for studying self-modification because candidate changes are explicit artifacts that can be executed, compared, and retained. A coding agent can edit a repository, modify its own tool interface, or change the workflow through which later edits are proposed. These interventions differ in the level at which the generated code participates in future development. Executability makes the differences inspectable, although it does not make every behavioral property decidable or every test sufficient.
+
+SWE-bench frames repository-level issue resolution using real software tasks, and SWE-agent studies how the agent-computer interface affects the ability to perform such work \citep{swebench2023,sweagent2024}. This interface is part of the causal mechanism: search, viewing, editing, testing, and error recovery determine which information reaches the model and which actions it can carry out reliably. A stronger interface can improve outcomes with the same underlying model. The improvement is attributable to the combined system rather than to newly acquired knowledge in the model weights.
+
+A coding result passes through several possible validation layers. Parsing or compilation checks a limited structural property; unit tests check specified examples; integration tests exercise interactions; and a held-out task evaluation estimates generalization under a distribution. A formal equivalence proof can establish a stronger relation for a restricted transformation, subject to its semantics. These layers should remain distinguishable when interpreting a generated agent that modifies both its task behavior and the tests it uses during development.
+
+\subsection{From an improved scaffold to an improved improver}
+
+STOP makes a program improver its own input. Its seed calls a language model to generate alternatives and uses a supplied utility to choose among them; later iterations apply an improver to the code implementing that procedure \citep{stop2024}. The study evaluates a selected fourth-round improver on five new downstream tasks without further optimization. This is a meaningful transfer test because the retained object generates solutions rather than merely being a stored solution. The language model, utility interface, and budget constraints remain important fixed components of the experiment.
+
+SICA exposes a coding agent's implementation and previous results to its own revision process \citep{sica2025}. ADAS searches over agentic systems represented in code, while AFlow searches over workflows assembled through executable structures and operators \citep{adas2024,aflow2024}. Together these approaches show a progression in what is available for modification: task code, runtime behavior, and the organization of agent calls. Their search spaces and evaluation procedures differ, so improvements cannot be placed on a common scale solely because all systems generate code.
+
+The Darwin G\"odel Machine adds an archive of agents that can supply diverse ancestors for subsequent modifications \citep{dgm2025}. In the consulted version, the experiment uses staged evaluation, beginning with a small functionality subset before expanding evaluation for promising candidates. This saves expenditure but makes the admission process part of the experimental design. Its fixed-generator and restricted-exploration baselines assess the contribution of self-modification and archive exploration within that admission process.
+
+The distinction between a task solver and a successor generator can be expressed through a counterfactual comparison. Let $g_0$ and $g_1$ be compatible improvers and let $s_j$ be a common set of starting systems. Under a fixed reference and budget, compare
+\begin{equation}
+ \Delta_{\mathrm{meta}}=
+ \E_j\E\!\left[J_{\K}(\Succ(g_1;s_j,D_j,B))
+                 -J_{\K}(\Succ(g_0;s_j,D_j,B))\right].
+ \label{eq:metatransfer}
+\end{equation}
+The estimand concerns the distribution of generated successors. Evaluating $g_1$ as a task solver instead answers another question. When a system performs both functions, experiments must still identify which role produced the observed gain.
+
+\subsection{Metalevel modification and transfer across domains}
+
+HyperAgents lets the program that proposes edits change alongside the program that solves the task \citep{hyper2026}. Transfer from paper review and robotics reward design to mathematical grading makes it possible to separate the two roles. In one experiment the authors freeze the generator of edits and let it revise the task agent for 50 iterations. They report $\mathrm{imp@50}$, the gain over the starting agent achieved by the agent selected through validation.
+
+The component experiment in Table~4 of the November revision is particularly informative. Starting from the original task agent, transferring the meta-agent alone gives a median gain of $0.620$, compared with $0.000$ for the original meta-agent. Transferring both components gives $0.630$; transferring the task agent alone gives $0.100$. The comparison with a common starting agent is the cleanest evidence here for a contribution from the generator. The other two conditions change the baseline from which gain is measured. Figure~\ref{fig:components} shows how much information the four medians would otherwise hide.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.96\linewidth]{figures/components.pdf}
+\caption{Which component carries the gain? Each circle is one reported test gain after 50 iterations on Olympiad-level mathematical grading. Vertical offsets separate runs; diamonds mark medians. The generator is fixed during each search. Data: Zhang et al.~\cite{hyper2026}, version 2, Table~4.}
+\label{fig:components}
+\end{figure}
+
+One task-only run reaches $0.56$, close to the smallest meta-agent-only result, $0.55$. Two other task-only runs yield no gain at the reported precision. Selecting a single successful transfer would have made the task agent look almost as useful as the generator. Five source runs give little precision about how often that success would recur. Appendix~\ref{app:evidence} examines the reported significance test.
+
+At 200 iterations the question changes. The generator can now change during search, and the outcome is the selected agent's final score, not its gain over the starting point. Transfer-initialized runs reach a median of $0.640$ and the original initialization reaches $0.610$ \citep{hyper2026}. The authors report no significant difference (Figure~\ref{fig:transferendpoints}). A procedure that discovers a useful strategy early can have little effect on the endpoint if its competitor finds the same strategy later. Establishing that explanation here would require comparable learning curves under the same rules for updating the generator.
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=.94\linewidth]{figures/transfer_endpoints.pdf}
+ \caption{Test scores after 200 iterations of HyperAgents on Olympiad-level mathematical grading. Points are medians over five runs; bars are the reported 95\% bootstrap intervals. Validation determines the selected agent. Zhang et al.~\cite{hyper2026}, version 2, Figure~4, report $p>0.05$. This experiment measures a different outcome from Figure~\ref{fig:components}.}
+ \label{fig:transferendpoints}
+\end{figure}
+
+The Red Queen G\"odel Machine investigates evaluator coevolution, making explicit a component that many systems retain as an external reference \citep{rqgm2026}. An evaluator that changes between generations can improve discrimination while invalidating earlier scores. Frozen evaluation epochs and additional anchoring mechanisms can preserve particular comparisons, but the historical record then needs to state which evaluator produced each score. A measured rise under one evaluator cannot simply be concatenated with a rise under another and called a single performance trajectory.
+
+ELITE explores implementation changes and integrates mechanisms without using downstream task evaluation to select candidates inside that loop \citep{elite}. The resulting agent still needs an external test. In contrast, ModularRSI uses successful and failed trajectories on matching tasks to locate recurring faults, changes specific modules and evaluates on disjoint benchmarks \citep{modrsi}. The two designs place the cost of evidence at different points in development.
+
+\subsection{Shared experience and model-harness coadaptation}
+
+Experience can also be inherited through a population rather than a single parent. Group-Evolving Agents studies shared experience among agents, allowing useful information from multiple trajectories to affect later development \citep{groupagents2026}. CODESKILL and Socratic-SWE investigate persistent procedural artifacts derived from coding experience \citep{codeskill2026,socraticswe2026}. The relevant advantage can come from broader exploration, better consolidation, or more reliable activation of a retained skill. These explanations imply different ablations even when the final artifact is a library of textual or executable procedures.
+
+HELIX explicitly couples changes to a model with changes to its runtime harness \citep{helix2026}. Its build-update-rebuild formulation treats harness-generated experience as training information for a later model, whose changed capabilities can in turn favor a different harness. This is a concrete setting for the interaction contrast in Equation~\eqref{eq:interaction}. Improving a model while holding its harness fixed can underestimate what the model could do with a compatible interface; changing both without cross-comparisons can obscure which dependency produced the gain.
+
+RSI-Env makes the handover explicit. In its \emph{Self} setting the accepted model and harness take responsibility for the next round. A separate controller manages services, evaluation and version history \citep{rsienv}. This division permits a useful replay: restore a checkpoint, keep the controller and research record fixed, and replace only the incoming agent. The difference measures the value of handing over the work to that successor, conditional on the infrastructure that made the handover possible.

@@ -1,0 +1,81 @@
+\section{From local improvement to resource-constrained acceleration}
+\label{sec:acceleration}
+
+\subsection{Scaling laws are conditional production relations}
+An improvement procedure converts resources into candidate changes, and some accepted changes alter that conversion. This is the economic core of recursive feedback. It is tempting to replace the entire process by one quantity called intelligence, but that substitution hides the distinctions needed to infer a trajectory. Prediction loss, software throughput, experimental success, research judgment, and the ability to acquire physical resources are different observables. A relation fitted to one does not automatically provide a production function for the others.\footnote{Training compute, inference compute, elapsed time, and cost at prevailing prices are different quantities. A conversion among them is an additional model, not a change of notation.} The growth models in Section~\ref{sec:resources} describe possibilities conditional on their equations; evidence for those equations must come from the relevant development process.
+
+Language-model scaling studies illustrate both the value and the limits of a production relation. Kaplan and colleagues characterize regularities in loss as model size, data, and compute vary, while Hoffmann and colleagues revise compute allocation through experiments that jointly vary model size and training tokens~\cite{scaling2020,chinchilla2022}. The difference is consequential: a larger model is not necessarily the best use of a fixed training budget. For RSI, discovering a better allocation rule can constitute an improvement in the research or training procedure. Yet the fitted loss relation remains a statement about a model family, data regime, and training method, not an invariant law connecting expenditure to general intelligence.
+
+Consider the stylized separable loss
+\begin{equation}
+ L(N,D)=L_\infty+A N^{-\alpha}+B D^{-\beta},
+ \qquad A,B,\alpha,\beta>0,
+ \label{eq:trainingscaling}
+\end{equation}
+with parameter count $N$, token count $D$, and training compute $C=\kappa ND$ for fixed $\kappa>0$. Treating $N,D$ as continuous and ignoring all other constraints, substitute $D=C/(\kappa N)$ and differentiate. An interior optimum satisfies
+\begin{equation}
+ \alpha A N^{-\alpha}=\beta B D^{-\beta},
+ \qquad
+ N^*\propto C^{\beta/(\alpha+\beta)},\quad
+ D^*\propto C^{\alpha/(\alpha+\beta)}.
+ \label{eq:computeallocation}
+\end{equation}
+This derivation explains why equal scaling is a special case associated with equal exponents in this model. It is not an independent empirical fit, and the variables do not include data quality, communication, inference demand, or a changing architecture. If an improver changes those conditions, it must re-estimate the relevant relation rather than claim an exception to a universal law.
+
+Inference-time computation introduces an additional allocation margin. Work on adaptive test-time compute and compute-optimal inference finds that search strategy, model size, and problem difficulty interact~\cite{testcompute2024,sequential2024}. Spending more on inference can improve an answer without changing the persistent system; learning a better allocation or search policy can change the improvement procedure that subsequent tasks inherit. These effects should be measured separately. An apparent algorithmic gain can otherwise be an unreported increase in sampling, and an apparent lack of improvement can reflect an inappropriate fixed inference budget for a genuinely changed model.
+
+Data availability is also a conditional constraint. Analyses of the stock of public human-generated text depend on assumptions about demand, reuse, quality, and access~\cite{data2022}. Their projected limits are scenarios under those assumptions, not deadlines after which learning becomes impossible. Synthetic data, interaction, and transfer can change the effective supply, but Section~\ref{sec:datafeedback} shows why generating additional tokens is not equivalent to obtaining additional independent information. An RSI process can improve the selection and use of experience while remaining limited by the observations needed to distinguish competing hypotheses.
+
+\subsection{Complementary bottlenecks and coupled feedback}
+The throughput of a development pipeline can be constrained by proposal generation, experimental execution, verification, or deployment. Within a fixed operating regime indexed by $t$, let each stage rate below denote its sustained processing capacity in comparable update units, and let $r_{\mathrm{accept}}(t)$ denote sustained accepted throughput. If every accepted update traverses all stages and intermediate inventories remain bounded,
+\begin{equation}
+ r_{\mathrm{accept}}(t)\leq
+ \min\{r_{\mathrm{proposal}}(t),r_{\mathrm{experiment}}(t),
+       r_{\mathrm{verification}}(t),r_{\mathrm{deployment}}(t)\}.
+ \label{eq:pipelinebound}
+\end{equation}
+This is a sustained-throughput bound, not a pointwise comparison of observed flows: a stage can temporarily process accumulated work faster than an upstream stage supplies it. Rejected candidates and heterogeneous jobs require additional accounting. Faster proposal generation can therefore increase a queue without increasing accepted progress. If verification is the binding stage, improving verification has greater immediate value than generating more proposals. Conversely, verification capacity is wasted if the candidate distribution rarely contains useful changes.
+
+Figure~\ref{fig:feedbackbottlenecks} separates the feedback that improves proposal production from the capacities required to turn proposals into inherited changes. The arrows do not assert a measured growth law. They identify interfaces at which experiments can estimate elasticities, delays, and substitution possibilities. A research system might compensate for limited experiments by selecting them more effectively, but it cannot infer the result of every physically informative intervention from increased language-model computation alone. Resource substitution is a hypothesis about a particular task, not a generic consequence of intelligence.
+
+\begin{figure}[t]
+\centering
+\input{figures/feedback_bottlenecks}
+\caption{Recursive research feedback with complementary capacity constraints. Accepted changes can improve future proposal production, but experiments, verification, and deployment determine how much of that production becomes inherited progress. The figure is structural: arrow thickness and box size encode no empirical magnitude or predicted acceleration.}
+\label{fig:feedbackbottlenecks}
+\end{figure}
+
+A local dynamical model makes the role of feedback gain explicit. Let $x$ and $y$ represent small deviations in productive capability and improvement capacity around an operating point, each normalized by a fixed reference value so that both are dimensionless. Consider
+\begin{equation}
+ \frac{d}{dt}\begin{pmatrix}x\\y\end{pmatrix}
+ =J\begin{pmatrix}x\\y\end{pmatrix},\qquad
+ J=\begin{pmatrix}-a&b\\c&-d\end{pmatrix},
+ \quad a,d>0,\quad b,c\geq0.
+ \label{eq:coupledlocal}
+\end{equation}
+The dominant eigenvalue is
+\begin{equation}
+ \lambda_+=-\frac{a+d}{2}
+ +\sqrt{\frac{(a-d)^2}{4}+bc}.
+\end{equation}
+It is positive exactly when $bc>ad$. Thus positive cross-effects do not suffice for local growth; they must overcome the modeled losses. This is an illustrative linearization, not a calibrated model of a laboratory or an agent. Its coefficients have units determined by the chosen state variables and time scale, and the operating point must be meaningful before estimation.
+
+Even $\lambda_+>0$ establishes only exponential growth in this constant-coefficient linear model. It does not establish finite-time divergence, a stable growth rate far from the operating point, or unlimited access to resources. Delays introduce a different characteristic equation; saturation and changing bottlenecks alter the dynamics. Conversely, observing saturation in one benchmark does not establish saturation of all research productivity. The point of distinguishing these mathematical cases is to prevent both optimistic and pessimistic extrapolations from claiming more than their premises supply.
+
+The exact boundary of this local model appears in Figure~\ref{fig:regimemap}. Appendix~\ref{app:derivations} derives the regimes and distinguishes continuous-time stability from the discrete-time population model used in Section~\ref{sec:longhorizon}.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/regime_map}
+\caption{Regimes of the two-variable linear model in Equation~\eqref{eq:coupledlocal}. With positive losses and nonnegative cross-effects, the product of dimensionless feedback coefficients determines whether local perturbations decay, include a neutral mode, or include a growing mode. The hyperbola is analytically derived. A growing mode is not a finite-time singularity, and the diagram is not calibrated to an AI system.}
+\label{fig:regimemap}
+\end{figure}
+
+\subsection{Organizations, capital, and the attribution of progress}
+The relevant state of an AI research process can extend beyond one model to shared code, experiment infrastructure, organizational knowledge, and a portfolio of deployed agents. An improvement in a compiler can benefit every subsequent experiment; an improvement in experiment selection can save compute across projects. These are plausible routes by which local technical gains become broader productivity gains. They also complicate causal attribution. A successor may benefit from hardware procurement, human redesign, new data, or another team's tools. An organizational feedback loop can be economically important without satisfying a narrow claim of autonomous self-modification by one agent.
+
+Primary laboratory reports are informative about these processes but should retain their evidential status. Anthropic's account of AI-assisted development describes increased internal code production and bottlenecks in review and research judgment~\cite{anthropicrsi2026}. These observations concern a changing organization with human participation and multiple concurrent changes. Code volume is not equivalent to research quality, and an internal productivity comparison does not by itself identify the causal contribution of recursive improvement. The report is evidence about adoption and workflow change, accompanied by the authors' interpretation of future possibilities; it is not a controlled demonstration of fully autonomous successor development.
+
+A meaningful economic comparison therefore specifies an output, a counterfactual, and a full cost boundary. The output might be independently validated algorithmic improvements, reduced cost at a fixed capability, or progress on a preregistered research objective. The counterfactual might hold the model fixed while updating the harness, hold the improver fixed while increasing compute, or compare human-assisted and autonomous workflows under matched resources. Costs include failed experiments, verification, amortized setup, and the delay before an improvement becomes usable. Measuring only the final successful run systematically understates the cost of discovery.
+
+These distinctions refine rather than dismiss the intelligence-explosion hypothesis discussed by Good, Chalmers, and later technical analyses~\cite{good1965,chalmers2010,iem2013}. Strong acceleration would require a sustained relation between increased capability, increased productivity of further development, and resources available to realize that productivity. No theorem about universal search supplies those elasticities, and no single coding benchmark estimates them. The hypothesis becomes scientifically sharper when expressed as competing claims about these links, with explicit regimes in which each link should strengthen, saturate, or fail.

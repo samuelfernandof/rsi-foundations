@@ -1,0 +1,39 @@
+\section{The problem of inherited improvement}
+\label{sec:problem}
+
+Suppose a coding agent revises its own implementation. After a week of trials it solves twice as many problems as the original. Give the two versions a fresh copy of the same faulty program and a day to improve it. Which version will produce the better repair? The first observation leaves the second question open. A search procedure of constant quality could have found a very good program. Conversely, the agent might have learned a useful method of debugging just as the remaining problems became unusually difficult.
+
+Recursive self-improvement (RSI) concerns what survives that week of trials and how it affects the next one. A successor can inherit a solution, a way to find solutions, or a rule for deciding which solutions to keep. It may also inherit a mistake in a test suite that every later generation will learn to exploit. The scientific problem is to trace the effect of inheritance through changes in representation, incentives, and available resources. The logical problem is to say which judgments about a predecessor still apply to its successor.
+
+The familiar argument associated with Good concerns a feedback opportunity: sufficiently capable machine designers might construct more capable machine designers, allowing design ability to be reinvested in further design. Chalmers subsequently distinguished increases in cognitive capacity from increases in execution speed and analyzed the additional premises needed to move from one capable system to a much stronger sequence \citep{good1965,chalmers2010}. Neither argument fixes a distribution of tasks, a computational cost model, a reliable evaluator, or a rate of improvement. Those are substantive variables that an operational theory must supply.
+
+The alignment literature made these omissions technically consequential. Research on cognitive reinvestment studies whether returns can finance another round of improvement, while agent foundations asks how a system can reason about successors whose behavior it cannot fully compute \citep{iem2013,ie2012,agenda2017}. These are different questions. A development process can be economically productive while lacking a formal account of successor trust. Conversely, a restricted successor relation can preserve a theorem while yielding negligible capability growth. Treating both as consequences of a generic increase in ``intelligence'' conceals the mechanisms that would have to connect them.
+
+\subsection{Position within the contemporary literature}
+
+Duan et al. organize contemporary RSI through the distribution of responsibility over an improvement loop, from executing updates to modifying the mechanisms governing later updates \citep{duan2026}. Their distinction between structural and effective recursion is especially useful: a modified improver may be inherited and invoked without producing better successors under comparable resources. The present article takes that distinction as a starting point and examines its mathematical prerequisites. The question becomes what kind of object an improver is, what it means to compare two improvers, and which logical, statistical, and computational assumptions support the comparison.
+
+Recent surveys broaden the landscape beyond direct source-code rewriting. They include prompts, memory, training procedures, tools, agent organizations, and research workflows, with different treatments of the boundary between adaptation and recursion \citep{rsi2026,agentsurvey2026}. This breadth is justified by contemporary implementations: the effective program of an agent can include model weights and persistent external state. It also makes classifications sensitive to the chosen system boundary. A pipeline can be externally optimized when the learner alone is the system, and internally adaptive when the learner and optimizer together constitute the system. A useful survey must expose this dependence rather than resolve it through terminology alone.\footnote{The boundary convention should identify any human intervention, external optimizer, or shared infrastructure included in the developmental system. Using the word ``self'' does not determine that convention.}
+
+The evidential gap is measurable. Chen et al.~\cite{auditRSI} screened a defined arXiv corpus of 114 eligible studies, 90 of which described their own systems as RSI. Among 26 studies claiming a better improvement procedure, 23 gave a relevant comparison. Only four compared earlier and later procedures on identical starting artifacts at a matched budget. The denominator here is 26. A study concerned only with the quality of a generated program may have no reason to run this experiment.
+
+We take the successor relation as the unit of analysis. A theory of computation tells us which comparisons admit a decision procedure. A theory of choice supplies the reference against which a rewrite is judged. Verification asks what follows from a specification; experimental design asks how much an observed difference says about the proposed cause. Each question reappears when an agent modifies the procedure that used to answer it.
+
+Consider a change to a test generator. More demanding tests can lower the measured score of an unchanged program. An easier generator can make a declining program appear to improve. The two generators can be compared by the errors they expose on archived programs with independently adjudicated faults. A score history, on its own, cannot recover that comparison.
+
+Figure~\ref{fig:foundationsmap} locates the interfaces that structure this account. Its connections specify questions passed between traditions rather than a historical progression or a chain of inherited guarantees.
+
+\begin{figure}[tbp]
+\centering
+\input{figures/foundations_map}
+\caption{An analytical map of the foundations of RSI. Arrows identify the stated interfaces: decidability, objective specification, proof obligations, successor trust, and the cost of justification. The empirical feedback path concerns observed costs and failures. No arrow asserts that an implemented agent inherits the full guarantees of an ideal model.}
+\label{fig:foundationsmap}
+\end{figure}
+
+\subsection{Scope, sources, and standards of evidence}
+
+This is a critical survey with a literature cut-off of 17 December 2026. We followed references from Duan et al.~\cite{duan2026} and from primary work on computability, sequential choice, self-modification, and alignment. For the update we searched arXiv records and the web for recursive self-improvement, self-improving agents, harness evolution, and related work on transfer, automated research and oversight. We included studies that change the interpretation of an inherited object, isolate a comparison, or expose a limit on measurement. The bibliography includes preprints, primary research reports, and published work. Its composition should not be used to estimate the prevalence of a method.
+
+For each empirical comparison we ask what was allowed to change, what was passed on, and which observations were unavailable during selection. We retain the source's task, budget and unit of analysis. The accompanying ledger records the depth of consultation. A bibliographic check establishes the identity of a work; a numerical comparison requires inspection of the relevant table or passage. The calculations in Appendix~\ref{app:evidence} use reported values. We did not rerun the underlying agent experiments.
+
+We attribute established results to their sources and give short derivations where a modeling assumption matters for interpretation. For example, successive gains of the same fraction of remaining benchmark headroom imply a particular curve by construction. Such an illustration, as in the headroom analysis of Duan et al.~\cite{duan2026}, acquires predictive content only if there is independent evidence for that fraction and its stability.

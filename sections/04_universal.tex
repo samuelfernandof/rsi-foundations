@@ -1,0 +1,57 @@
+\section{Universal induction and sequential decision theory}
+\label{sec:universal}
+
+\subsection{From descriptions to predictive distributions}
+
+Algorithmic induction gives a precise meaning to a broad hypothesis class without assuming that the true environment belongs to a small parametric family. Solomonoff's construction weights computable explanations through the lengths of descriptions in a reference universal machine \citep{solomonoff1964a,solomonoff1964b}. In a prefix-based presentation, short programs receive weights proportional to $2^{-\ell(p)}$. A mixture over programs that produce a given observation prefix therefore favors descriptions that account for the observations compactly. Some programs fail to produce a further symbol, which is one reason that semimeasures, rather than only probability measures, arise naturally.
+
+For an interactive setting, let $a_t$ be an action and $e_t=(o_t,r_t)$ a percept containing an observation and reward. The preceding history is $h_{<t}=a_1e_1\cdots a_{t-1}e_{t-1}$. A chronological environment model $\nu$ assigns probabilities to percept sequences conditional on action sequences, respecting the fact that future actions cannot determine earlier percepts. A universal mixture has the schematic form
+\begin{equation}
+ \xi(e_{1:n}\Vert a_{1:n})
+ =\sum_{\nu\in\mathcal M}w_\nu\nu(e_{1:n}\Vert a_{1:n}),
+ \qquad w_\nu>0,\quad \sum_\nu w_\nu\leq1.
+ \label{eq:mixture}
+\end{equation}
+The double bar emphasizes action conditioning in the interactive model. The choice of $\mathcal M$, the encoding that induces $w_\nu$, and normalization conventions are part of the construction. A universal class can dominate each member up to its prior weight without making those weights practically irrelevant.
+
+Prediction results depend on support and on the relation between the observed sequence and the assumed class. Blackwell and Dubins' merging-of-opinions theorem is an important general reference for Bayesian convergence under absolute continuity \citep{blackwell1962}. Its application to an acting system requires care: an agent observes consequences of the actions it actually chooses. Predictive accuracy on those histories is not automatically accuracy for every counterfactual action. This distinction is central to RSI, where a decision to install a new procedure changes the future data-generating process.
+
+\subsection{What AIXI optimizes}
+
+For a fixed finite horizon $n$, a convenient expression for the value of a policy $\pi$ is
+\begin{equation}
+ V_\xi^\pi(h_{<t})
+ =\E_{\xi,\pi}\!\left[\sum_{k=t}^{n}r_k\mid h_{<t}\right].
+ \label{eq:aixivalue}
+\end{equation}
+When the environment is a semimeasure, missing probability mass can be assigned to an absorbing termination outcome with zero future reward, making the expectation convention explicit. AIXI selects actions according to a policy maximizing this expected return under a universal environmental mixture. Discounted infinite-horizon versions require a summable discount sequence and appropriate reward bounds. Hutter's formulation connects universal induction to sequential decision theory, thereby specifying an ideal action-selection problem over a very broad environment class \citep{hutter2000,hutterbook2005}.\footnote{Bayesian optimality here is relative to the specified mixture and decision problem. It should not be read as a claim of equal effectiveness for every computable environment at every finite horizon.}
+
+Three features of this idealization matter for self-improvement. The policy functional is defined independently of the physical time needed to compute it. Its universal prediction and action selection are not computable in the ordinary sense. Its standard interaction model distinguishes the agent's policy from the environment that produces percepts. An environment can respond to an action in an arbitrarily complicated way, but it does not thereby rewrite the mathematical policy functional. Modeling a physically modified implementation requires an additional account of the agent's embodiment.
+
+AIXI thus contributes a language for comparing expected consequences; it is not itself a program that repeatedly rewrites its implementation. An action can represent a request to improve an external device, but that interpretation does not solve the problem of an embedded reasoner whose own future decisions are changed by the action. Likewise, the phrase ``Bayes-optimal'' refers to the specified prior, value function, and policy class. It does not establish an encoding-independent ranking of every physically realizable intelligence.
+
+Legg and Hutter define a universal intelligence measure by aggregating performance across environments under algorithmic weights \citep{legghutter2007}. This makes broad competence mathematically discussable, but the weighting remains part of the metric. In RSI research, an aggregate measure can hide changes in the distribution of capability: a successor may improve highly weighted environments while degrading others. Claims about retained competence therefore need either the full distribution of outcomes or explicit constraints on losses in protected task families.
+
+\subsection{Prior dependence and the limits of optimality}
+
+Leike and Hutter show that universal priors can induce unexpectedly poor behavior and that Pareto optimality becomes non-discriminating over sufficiently rich environment classes \citep{badpriors2015}. Their constructions include priors that penalize departures from a designated policy and environments tailored to favor a policy at a particular decision. The significance for RSI is direct: universality of the hypothesis class does not guarantee that a reasoner will efficiently explore a beneficial self-modification. Prior support for an improvement opportunity and sufficient incentive to investigate it are different properties.
+
+The exploration issue persists beyond a particular universal mixture. Asymptotic optimality concerns the relationship between achieved value and optimal value along an agent's interaction history, under particular environment and discount assumptions. Lattimore and Hutter analyze limitations and constructions for such criteria \citep{lattimore2011}. Their results prevent a simple identification of Bayesian optimality, learnability, and eventual optimal behavior. A self-improvement argument that invokes convergence must state which convergence notion is relevant and how it controls the costs incurred before the asymptotic regime.
+
+Computable approximations introduce another layer. A Monte Carlo AIXI approximation replaces unrestricted induction and expectimax with tractable modeling and search components \citep{veness2011}. Such work demonstrates that ideas from universal AI can inform implementable agents. Its performance does not inherit every property of the incomputable ideal. The approximation's model class, planning budget, and numerical implementation determine the claims available in a concrete environment. The same caveat applies when a contemporary agent is described as approximating an ideal reflective architecture.
+
+\subsection{The agent inside its environment}
+
+Orseau and Ring formalize intelligence for agents whose computations occupy space and time inside the world they affect \citep{spacetime2012}. In that setting, computation consumes physical resources and the agent can be altered by the environment. These are ordinary features of a deployed computer, but they change the mathematical problem. A candidate rewrite must be evaluated in a world where the old program's later actions may no longer occur, and where the act of reasoning can itself change the available time and state.
+
+Embedded agency also raises a representational problem. The reasoner must model a world that contains a version of the reasoner, although its model is smaller than the world and often smaller than a detailed simulation of its own future computation. Demski and Garrabrant organize several of these difficulties, including self-reference, uncertain reasoning, and the decomposition of agency \citep{embedded2019}. The relevance to RSI is strongest when an agent must choose a successor that is more capable than itself. Complete behavioral prediction is then an implausible generic prerequisite for justified delegation.
+
+Recent work makes the limitations of simple embedding repairs more precise. Wyeth and Hutter analyze variants that model joint action-percept histories and formalize failures of particular universal-agent constructions \citep{wyethmay2025}. Treating actions as observations inside a joint distribution does not automatically preserve the properties of the original action-conditioned mixture. This is a useful corrective to the idea that embodiment can be obtained simply by adding the agent's code to its world model.
+
+\subsection{Self-prediction and developments beyond classical AIXI}
+
+Self-Predictive Universal AI studies the relationship between modeling an agent's own behavior and computing action values, connecting universal-agent analysis with mechanisms closer to learning and planning \citep{selfpredictive2023}. The important conceptual shift is that predictions of the agent participate in the procedure selecting its actions. This creates a consistency requirement between the predictive class and the policy induced by that class. It is a problem of reflective closure, even when no source code is rewritten.
+
+Kim and Lee's 2026 account of Universal AI with Q-Induction instead performs induction over return predictors and establishes asymptotic $\varepsilon$-optimality under a grain-of-truth condition \citep{aiqi2026}. The condition requires the predictive class to contain the relevant return distribution induced by the policy that the predictor helps define. Parameters governing exploration, horizon, and approximation enter the guarantee. The result broadens the family of universal-agent constructions, but it does not remove the need to justify that reflective consistency condition or supply a general efficient implementation.
+
+These developments are relevant because they prevent the foundations of RSI from being frozen at AIXI's original formulation. They also clarify a persistent separation: a theory of rational action under self-prediction is not yet a theory of beneficial self-rewriting. The latter additionally needs an update mechanism, a successor relation, and an account of how the decision criterion remains meaningful after the update. G\"odel Machines confront this additional layer explicitly.

@@ -1,0 +1,69 @@
+\section{Prompts, memory, tools, and the effective program}
+\label{sec:externalstate}
+
+\subsection{Language as a representation of procedural change}
+
+A language-model agent's effective program includes more than its weights. Instructions determine how it interprets a task, demonstrations constrain plausible responses, retrieved memories supply local knowledge, and tool interfaces determine which operations are available. A persistent change to any of these can alter the mapping from future observations to actions. This makes external state a technically meaningful target of improvement, especially when the underlying model is accessed through an interface that does not permit weight updates.
+
+Persistence distinguishes several otherwise similar loops. Self-Refine iterates feedback and revision to improve an output within a task \citep{selfrefine2023}. Reflexion retains verbal reflections that can influence later attempts \citep{reflexion2023}. Neither a fluent critique nor a changed answer alone demonstrates that a later independent task benefits. The relevant observation is whether information produced in one episode is retained, retrieved, and causally used under the later comparison. A reflective narrative is an intermediate artifact whose usefulness must be assessed through behavior.
+
+Automatic Prompt Engineer searches for instructions that explain or induce desired input-output behavior, and OPRO treats language models as proposal mechanisms for optimization problems expressed in text \citep{ape2022,opro2023}. DSPy represents language-model pipelines through compositional modules and optimization procedures, making prompts and demonstrations objects of systematic adaptation \citep{dspy2023}. These approaches expose a common representation: a candidate text is executed through a fixed or partially fixed model, and its quality is measured through the resulting system behavior.
+
+TextGrad propagates textual feedback through a computation graph to revise textual variables \citep{textgrad2024}. Its analogy with differentiation is operational: feedback is assigned to components and used to propose changes. A generated critique is not automatically an unbiased numerical gradient of an expected loss. There is no general chain rule guaranteeing that composing plausible textual revisions produces descent. The value of the method must therefore be established for the feedback model, graph, update policy, and evaluation tasks actually used.
+
+GEPA combines reflection over execution trajectories with evolutionary retention of complementary prompt candidates \citep{gepa2025}. The variation mechanism can use richer information than an endpoint scalar: it can inspect which retrieval step failed, which instruction was ignored, or which intermediate representation was unhelpful. The model interpreting this feedback supplies a learned prior over possible repairs. That prior helps explain why language-space search can be effective with relatively few evaluated trajectories, while also identifying an external source of competence that should be included in comparisons with weight-space training.
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=\linewidth]{figures/gepa_evidence.pdf}
+ \caption{A within-study comparison of prompt evolution and weight-space reinforcement learning. Left: reported Qwen3 8B task scores for GEPA and GRPO. Right: allocated optimization rollout budgets from the same table. Values are transcribed from Table 1 of GEPA, arXiv:2507.19457v2 \citep{gepa2025}; they are published results, not experiments conducted here. Scores retain each benchmark's interpretation and are not pooled. The table does not provide uncertainty intervals for these entries. Rollout count does not equate total training, reflection, and inference cost.}
+ \label{fig:gepaevidence}
+\end{figure}
+
+Figure~\ref{fig:gepaevidence} preserves an instructive exception to the general pattern: GRPO scores higher on AIME-2025 in this configuration, whereas GEPA scores higher on the other five tasks. The comparison shows that adaptation methods can differ in which capabilities they improve. It does not support a universal preference for prompt search over reinforcement learning, and a lower rollout allocation is not itself a measurement of lower total physical compute. The practical research question is which representation of change makes the desired behavior accessible at an acceptable development and deployment cost.
+
+\subsection{Memory organization and the conditions of reuse}
+
+Memory introduces an additional separation between retaining information and activating it. Generative Agents stores observations and derived reflections to support coherent simulated behavior, while MemGPT manages information across memory tiers under a limited context window \citep{generative2023,memgpt2023}. A-MEM allows newly added memories to alter links and contextual descriptions of existing memories \citep{amem2025}. These mechanisms differ in where consolidation occurs and in how a query selects what enters the model's active context. Their evaluation should distinguish factual retention, retrieval quality, and the quality of the action taken after retrieval.
+
+For a retained artifact $k$ and a future task $z$, write its realized contribution schematically as
+\begin{equation}
+ \E[\Delta J\mid k,z]
+ =\Prob(A\mid k,z)\,
+   \E[\Delta J\mid A,k,z]
+  +\Prob(\neg A\mid k,z)\,
+   \E[\Delta J\mid\neg A,k,z],
+ \label{eq:activation}
+\end{equation}
+where $A$ is the event that the artifact is activated. This is simply the law of total expectation. It avoids assuming that an unused artifact has no effect: storing it can change retrieval competition or context allocation even when it is not selected. Conditional on activation, the artifact can still be misunderstood, applied outside its valid domain, or interfere with another procedure.
+
+ACE treats context as an evolving playbook and uses incremental curation to preserve useful detail across updates \citep{ace2025}. Its motivation includes the loss of information that can occur when each round rewrites an entire context into a shorter summary. Library Drift studies a complementary failure mode in which accumulated skills degrade the process of finding and using them \citep{librarydrift2026}. Together these concerns show why unlimited accumulation and aggressive compression can both be problematic. A memory policy must preserve information that supports future decisions while controlling retrieval and interpretation costs.
+
+For an agent revising its own software, an old failure can be more useful than a successful patch. A retry rule may have helped only because a service was unreliable. Retaining the rule without its conditions invites unnecessary retries on a different service. Self-Improvement Memory records the reason for an edit, the predicted and observed consequences, and the evaluation context; the optimizer can consult this record even after the task model changes \citep{simrsi}. JevRSI instead lets a slower reasoning process revise the procedures and state consulted by a faster policy during action selection \citep{jevrsi}. The two memories have different users. Disabling retrieval during execution tests the latter use; disabling it only while writing the next revision tests the former.
+
+An informative memory experiment therefore compares more than the size of a library. It can distinguish whether the right artifact was available, whether retrieval selected it, whether execution followed its intended procedure, and whether the procedure was appropriate for the task. Replacing the retrieval policy while holding the library fixed tests one interface; replaying the same retrieved context with different executors tests another. These comparisons need compatibility conditions because a memory schema optimized for one executor may be poorly interpreted by another.
+
+\subsection{Tools as reusable computations}
+
+A tool can externalize a procedure that the model would otherwise need to regenerate in text. ReAct combines reasoning with actions in an interactive trajectory \citep{react2022}. Toolformer learns when and how to invoke available tools using automatically constructed training examples \citep{toolformer2023}. Learning to call an existing API and constructing a new API wrapper are different changes: the first alters the calling policy, whereas the second changes the set of executable operations available to that policy.
+
+Tool-making systems and CREATOR investigate the generation of reusable executable procedures by language models \citep{toolmaker2023,creator2023}. ToolLLM addresses learning to work with a large collection of real APIs \citep{toolllm2023}. The RSI relevance depends on the resulting artifact's lifetime and downstream role. A one-off script can solve a current problem without changing later behavior. A retained, validated procedure can instead reduce future search, token use, or execution error, provided that the agent can select and invoke it appropriately.
+
+Voyager combines an automatic curriculum, iterative code generation, and a growing skill library in a simulated environment \citep{voyager2023}. It makes the relation between generated behavior and persistent executable memory unusually explicit. The transferable object is a program associated with a described capability. The usefulness of such a library depends on the environment's API, the executor's interpretation of the skill description, and the validity of composing the skill with others. Successful storage is therefore an intermediate step toward reliable reuse rather than its endpoint.
+
+Tool construction can also alter the distribution of later mistakes. A wrapper may eliminate a repeated formatting error while introducing an assumption about pagination, units, or state. Reuse multiplies both its benefit and the reach of that assumption. The relevant verification problem is consequently a contract between the tool, its caller, and the external service. Syntactic correctness establishes that the code can be interpreted; tests provide evidence for selected behaviors; neither alone establishes that every future invocation meets the intended preconditions.
+
+\subsection{Parameter adaptation and compatibility across representations}
+
+Persistent information can also enter parameters. LoRA constrains a weight update to a low-rank factorization, reducing the number of trainable adaptation parameters \citep{lora2021}. MEND learns a procedure for making targeted model edits; ROME and MEMIT develop interventions aimed at factual associations in transformer parameters \citep{mend2021,rome2022,memit2022}. The immediate target in these methods is a specified behavioral change, not a general improvement in the mechanism producing future edits. Their relevance is the ability to localize and preserve changes under an explicit evaluation of intended edits and side effects.
+
+Titans uses an adaptive neural memory at test time, further illustrating that the distinction between contextual state and parameterized memory depends on the architecture \citep{titans2025}. A rapidly updated memory parameter and a slowly trained model parameter can have different update rules and lifetimes even though both are represented numerically. For RSI analysis, the important questions concern persistence, functional role, and the evidence supporting subsequent use, rather than whether the artifact happens to be stored inside a tensor or a text file.
+
+Fan et al.~\cite{selfweights} give a 27-billion-parameter model access to its own weights, graded responses and a way to run edited copies. The reported changes are direct weight edits, with practice problems used to test candidates. This separates the medium of an edit from the source of the evidence for it. An update written without gradient descent can depend heavily on an external grading rule. To isolate a better editing policy one would give the original and revised models identical copies to repair, retaining the same practice budget and reserving new examples for evaluation.
+
+These representations interact.\footnote{The terms ``memory'' and ``parameter'' identify different properties: a functional role and a storage representation. A parameterized memory can therefore belong to both descriptions.} A new prompt can change how an existing memory is read; a new tool can make an old skill obsolete; a weight update can change the meaning the executor assigns to a familiar instruction. Let $J(p,m)$ denote performance for an executor $p$ and memory $m$. The interaction
+\begin{equation}
+ \Gamma=J(p',m')-J(p',m)-J(p,m')+J(p,m)
+ \label{eq:interaction}
+\end{equation}
+measures departure from additive effects for these four compatible configurations. A positive $\Gamma$ can indicate complementarity, while a negative value can indicate interference. The expression is a finite contrast, not a general identification theorem; if some cross-combinations are invalid, the contrast does not describe an available intervention. It gives a precise reason to study coadaptation of an executor and its inherited state rather than assume that every individually useful artifact remains useful after a successor change.

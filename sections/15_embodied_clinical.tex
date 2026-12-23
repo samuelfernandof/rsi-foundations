@@ -1,0 +1,53 @@
+\section{Embodied learning and adaptation in clinical simulation}
+\label{sec:applications}
+\subsection{The environment as a source of corrective information}
+Physical interaction changes the economics of self-improvement. A software experiment can often be restarted from a saved state, whereas a robotic experiment may require object repositioning, hardware recovery, supervision, and a fresh measurement of the initial condition. These operations contribute to the cost of obtaining evidence. A system that writes better policy code but depends on extensive human intervention to generate every subsequent trial has improved one component of a larger learning process. Whether the process itself becomes more autonomous or productive depends on the remaining bottlenecks.
+
+Eureka uses language models to generate reward functions that are evaluated through policy learning, and DrEureka extends language-model-driven design to reward and simulation choices relevant to sim-to-real transfer \citep{eureka2023,dr_eureka2024}. Here, the proposed artifact is often a training signal rather than a deployed policy. Its quality is mediated by the learning algorithm, training budget, simulator, and evaluation criterion. A reward program that produces a better policy with one optimizer and budget can perform differently when either changes. Reward improvement is therefore an improvement in a composed training procedure, conditional on those surrounding components.
+
+Environment generation adds another editable object. EnvGen uses feedback to generate training environments, while OMNI-EPIC explores automatically generated tasks and environments in an open-ended setting \citep{envgen2024,omniepic2024}. These mechanisms can expose an agent to useful failures that a static curriculum misses. They can also concentrate training on artifacts of a simulator or on tasks that are easy for the evaluator to recognize. The same generated environment plays two possible roles: it can supply genuinely informative interaction, or it can merely provide an internally coherent world in which the current policy appears successful. Transfer to independently specified environments distinguishes these interpretations more directly than diversity in the generated descriptions.
+
+Persistent robot skill libraries introduce the inheritance problem at the level of executable control procedures \citep{robotlibrary2024,selfrobots2023}. A stored skill is useful only when its preconditions can be recognized, its effects remain reliable, and its composition with other skills preserves the assumptions on which it was learned. Symbolic names do not establish these properties. A retrieval mechanism that selects a skill outside its operating regime can turn an otherwise competent library into a source of systematic error. Conversely, learning when not to invoke a skill can improve the effective policy without increasing library size.
+
+ASPIRE studies self-improving skill programming for robot control, and ENPIRE extends self-improvement to a physical robotic harness that includes operational components such as reset and verification \citep{aspire2026,enpire2026}. The latter components are significant because they affect the supply of future experiments. Improvements in automatic reset can increase useful trial throughput even when policy quality is initially unchanged. Reset and verification procedures depend on the reported tasks and robot stations. Transferring this experimental infrastructure requires assessing those dependencies separately from policy transfer.
+
+A simulated arm provides a useful warning about the meaning of a physical gain. Yang and Xu~\cite{grounded} hold the language model fixed and let the agent change the text it consults. Each retained fact must be grounded in a measurement. Much of the benefit under a fixed request budget comes from needing fewer requests, and the advantage of the promoted change to the improvement procedure remains unresolved across runs. A robot that spends fewer requests locating a tool can complete more tasks without having learned a better model of contact dynamics.
+
+RoboRSIBench gives agents 6,000 control steps for practice, freezes their recorded experience and tests each task in isolation with one attempt \citep{robobench}. Its 30 simulated tasks are linked by skill prerequisites. Flex-RSI instead alternates changes to a task solution with revisions of the software governing both execution and improvement \citep{flex}. In the first design the question is which skills survive the end of practice. In the second, a successful run can also owe its performance to a change in how the practice budget was spent. Neither protocol alone establishes transfer to physical hardware.
+
+\subsection{Coupled world-model and policy improvement}
+VLAW makes the connection between external and synthetic feedback particularly explicit. Real-world rollouts update an action-conditioned world model; that model generates additional rollouts used to improve a vision-language-action policy \citep{vlaw2026}. The proposed feedback loop depends on informative real interactions, including failures insufficiently represented in demonstration data. The synthetic component increases the use made of this physical evidence.
+
+A simple finite-horizon argument clarifies the danger of evaluating policy improvement entirely inside a learned world model. Consider two Markov decision processes with the same initial distribution, action space, and reward function $r(s,a)\in[0,1]$. Let the real transition kernel be $P$ and the learned kernel be $\widehat P$, and assume the uniform bound
+\begin{equation}
+ \sup_{s,a}\|P(\cdot\mid s,a)-\widehat P(\cdot\mid s,a)\|_{\mathrm{TV}}\leq\varepsilon.
+ \label{eq:model-tv}
+\end{equation}
+For the same policy $\pi$ in both processes and a horizon of $H$ rewards, a coupling can keep the states equal until a transition mismatch occurs. By a union bound, the probability of a mismatch before reward $t$ is at most $\min\{1,t\varepsilon\}$. Hence
+\begin{equation}
+ |V_P^\pi-V_{\widehat P}^\pi|
+ \leq\sum_{t=0}^{H-1}\min\{1,t\varepsilon\}
+ \leq\frac{\varepsilon H(H-1)}{2}.
+ \label{eq:model-error}
+\end{equation}
+This is an elementary worst-case bound under the stated assumptions, not an empirical estimate for VLAW or for contemporary world models. The common reward assumption excludes an additional source of error from learned reward prediction.
+
+If an update from $\pi$ to $\pi'$ produces a model-predicted gain $g$, applying the bound to both policies yields
+\begin{equation}
+ V_P^{\pi'}-V_P^\pi\geq g-\varepsilon H(H-1).
+ \label{eq:model-improvement}
+\end{equation}
+A positive predicted gain therefore need not imply positive real improvement. More importantly, a small average prediction error on the old policy's data does not establish the uniform premise in Equation~\eqref{eq:model-tv}. The new policy may actively visit regions where the model is least reliable. Optimizing against a learned model can select precisely the errors that were negligible under the previous visitation distribution.
+
+This analysis connects model-based learning to the evaluator problem in program self-modification. In both cases, a candidate is selected through a representation of consequences. Improvements in the representation can improve the search, but a search that exploits its inaccuracies can increase internal score while degrading external performance. Physical rollouts can correct the representation if they cover the relevant failure modes. A recursive claim should identify how the system acquires those rollouts, how corrections are retained, and whether subsequent policy search becomes more reliable or efficient. The presence of two models updating each other is a structural property; the quality of their joint learning dynamics is an empirical one.
+
+\subsection{Clinical simulation and the limits of outcome claims}
+Clinical simulation exposes a costly interface in an improvement loop: the gap between feedback available during development and outcomes in deployment. Agent Hospital provides a simulated setting for studying accumulated experience, memory, and diagnostic behavior \citep{hospital2024}. Its evidential scope depends on which clinical uncertainties the simulator represents, including measurement error, comorbidity, and changing prevalence.
+
+EvoClinician makes sequential information gathering explicit through Med-Inquire. Interactions with patient and examination agents reveal records incrementally, while a diagnose--grade--evolve loop updates the acting agent's prompt and memory \citep{evoclinician2026}. This permits study of inquiry efficiency as well as final diagnostic accuracy. The process grader evaluates those choices within the benchmark; prospective patient outcomes remain a separate target.
+
+GSEM, SkeMex, EvoMDT, and HealthFlow extend the editable state to reusable expertise and collaborative workflows \citep{gsem2026,medskills2026,evomdt2026,healthflow2026}. Their shared relevance here is the coupling of retained knowledge, information acquisition, and evaluation. Gains on cases, retrospective records, or simulated consultations must be assessed within those settings before being interpreted as clinical benefit.
+
+The causal difficulty can be stated without assuming any particular failure of these systems. Let $A$ denote a deployed adaptive policy, $X$ the patient's pre-intervention state, and $Y$ the subsequent outcome. An observed difference $\E[Y\mid A=A_1]-\E[Y\mid A=A_0]$ need not equal the causal effect of replacing $A_0$ with $A_1$: patient mix, clinician intervention, diagnostic measurement, and the deployment period can differ. Adaptation compounds this issue because the policy used later depends on earlier observations. Retrospective replay may also lack the counterfactual information that a changed inquiry policy would have elicited. A clinical improvement claim must account for these dependencies between adaptation, observation, and intervention.
+
+Across physical and clinical domains, the strongest common lesson is that external feedback has structure and cost. A robot reset, a laboratory assay, a diagnostic label, and a patient outcome are not interchangeable rewards. Each becomes available on a different timescale and supports different inferences. An account of recursive improvement that abstracts away those differences may describe a valid computational loop while misdescribing the conditions under which its improvements can be known.

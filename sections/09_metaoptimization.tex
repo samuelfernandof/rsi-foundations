@@ -1,0 +1,77 @@
+\section{Meta-optimization and the automation of learning}
+\label{sec:metaopt}
+
+\subsection{Learning a procedure across tasks}
+
+The formal successor relation becomes concrete when a learning procedure is represented by parameters that can themselves be learned. Let $\tau$ denote a task drawn from a distribution $\mathcal P$, $\theta_k$ the task model after $k$ updates, and $\eta$ the parameters of an update procedure. A general finite-horizon formulation is
+\begin{align}
+ \theta_{k+1}&=F_\eta(\theta_k,z_k),\qquad k=0,\ldots,K-1,\\
+ \mathcal L_{\mathrm{meta}}(\eta)&=
+ \E_{\tau\sim\mathcal P}\!\left[L^{\mathrm{query}}_\tau(\theta_K(\eta))\right].
+ \label{eq:metarisk}
+\end{align}
+The input $z_k$ can contain a gradient, a minibatch, optimizer state, or the history of interaction. The query loss evaluates the adapted model on information distinct from the support data used to adapt it. This separation makes rapid generalization an explicit objective rather than a consequence inferred from a low training loss. Different meta-learning methods differ in what $F_\eta$ represents, what is shared across tasks, and how the outer objective is optimized \citep{metasurvey2020}.
+
+A learned initialization, a learned optimizer, and a recurrent adaptation policy occupy different positions in this expression. Model-agnostic meta-learning optimizes an initialization from which a small number of gradient steps can perform well \citep{maml2017}. Learned-optimizer work instead parameterizes the transformation from information about a loss to a parameter update \citep{learnopt2016}. In recurrent meta-reinforcement learning, changes in the recurrent state can implement an adaptation strategy while the recurrent weights remain fixed during a task sequence \citep{rl2_2016,wang2016}. Their shared feature is cross-task optimization of learning behavior. The location and lifetime of the learned state determine what is inherited.
+
+For example, with one MAML adaptation step, initialization $\phi$, and a fixed step size $\alpha$,
+\begin{equation}
+ \theta'=\phi-\alpha\nabla_\phi L^{\mathrm{support}}_\tau(\phi),
+ \qquad
+ \nabla_\phi L^{\mathrm{query}}_\tau(\theta')
+ =\left[I-\alpha H^{\mathrm{support}}_\tau(\phi)\right]^{\!T}
+ \nabla_{\theta'}L^{\mathrm{query}}_\tau(\theta'),
+ \label{eq:mamlgradient}
+\end{equation}
+where $H^{\mathrm{support}}_\tau$ is the Hessian of the support loss. The derivative accounts for how changing the initialization changes the adaptation step. First-order approximations omit some of this dependence to reduce computation. Reptile moves the initialization toward parameters obtained after task training and is related to, but algorithmically distinct from, first-order MAML \citep{reptile2018}. These methods illustrate why the phrase ``learning to learn'' cannot by itself identify the object being optimized.
+
+\begin{figure}[tb]
+ \centering
+ \input{figures/meta_optimization.tex}
+ \caption{Nested learning and recursive modification concern different transitions. An outer procedure trains a reusable update rule or initialization; that learned artifact then affects task adaptation. A further self-modification claim concerns the highlighted return path, in which a successor changes the procedure responsible for subsequent meta-updates. The diagram describes dependencies, not a requirement that all implementations contain separate modules.}
+ \label{fig:metaoptimization}
+\end{figure}
+
+For the RSI question, the decisive comparison is between successive mechanisms generating later improvements. An outer training algorithm can produce an excellent learned optimizer while remaining fixed throughout training and deployment. This is a substantial automation of learning-rule design. Establishing recursive meta-improvement additionally requires showing how the acquired optimizer participates in modifying the relevant later improvement mechanism. The distinction depends on the system boundary: an optimizer used to train a copy of itself presents a different intervention from an optimizer used only to train a downstream classifier.
+
+\subsection{Differentiating through development}
+
+The cost of a meta-update depends on the computational path through which task performance depends on the learning procedure. If $J_k=\partial\theta_k/\partial\eta$, the chain rule gives
+\begin{equation}
+ J_{k+1}=\frac{\partial F_\eta}{\partial\theta_k}J_k
+          +\frac{\partial F_\eta}{\partial\eta},
+ \label{eq:sensitivity}
+\end{equation}
+with additional terms if $z_k$ depends differentiably on $\eta$ and is not included in the state. Treating the full optimizer state as part of $\theta_k$ is one way to make that dependence explicit. Products of Jacobians can attenuate or amplify sensitivity over long horizons. Storing an entire trajectory for reverse differentiation can also be expensive. Truncation changes which consequences of an early update are included in the estimated meta-gradient.
+
+Implicit differentiation targets a local branch of stationary points of the regularized support loss. Let $\theta^*(\phi)$ satisfy
+\begin{equation}
+ \nabla_\theta L^{\mathrm{support}}_\tau(\theta^*(\phi))
+       +\lambda\bigl(\theta^*(\phi)-\phi\bigr)=0,
+ \qquad\lambda>0.
+\end{equation}
+If the support loss is twice continuously differentiable near the point and $H_\tau(\theta^*)+\lambda I$ is invertible, the implicit function theorem gives a differentiable local branch. Differentiating its stationarity condition yields
+\begin{equation}
+ \frac{\partial\theta^*}{\partial\phi}
+ =\lambda\left[H_\tau(\theta^*)+\lambda I\right]^{-1}.
+ \label{eq:implicit}
+\end{equation}
+The corresponding outer gradient uses the transpose of this linear map. Implicit MAML develops this strategy to avoid differentiating through the entire optimization trajectory \citep{imaml2019}. In practice, approximate inner solutions and approximate linear-system solves introduce errors that must be controlled. The stationary-solution derivative and the derivative of a finite training run are different mathematical quantities; replacing one with the other requires assumptions about convergence and approximation.
+
+This distinction is consequential for self-improvement over long training trajectories. An intervention may improve a short unroll while damaging late training stability, or improve asymptotic convergence while being unattractive within the allotted budget. Meta-training also selects an implicit distribution of numerical scales, architectures, batch sizes, and loss geometries. Transfer to a new family of models is therefore a generalization problem over optimization problems, with resource constraints and numerical behavior among the relevant distributional features.
+
+VeLO makes the scale of this investment explicit: its learned optimizer was meta-trained over a large collection of optimization tasks, with a reported cost of approximately four thousand TPU-months \citep{velo2022}. That development cost can be economically sensible if the optimizer is reused broadly. It must nevertheless be included when comparing total research expenditure, as distinct from deployment-time optimization quality. A reusable learning rule is a form of compressed research experience; its value depends on the variety and number of later problems on which that compression remains useful.
+
+\subsection{Search over architectures, schedules, and algorithms}
+
+Gradient-based meta-learning is one member of a larger family of methods that automate choices previously made by researchers. Neural architecture search with reinforcement learning represents architectural decisions as actions of a controller \citep{nas2017}. Efficient Neural Architecture Search shares parameters across candidate architectures to reduce the cost of evaluating them, while DARTS relaxes discrete architectural choices into continuous parameters \citep{enas2018,darts2019}. Each approach changes the search representation and the cost of obtaining a candidate score. Performance measured under shared weights or a continuous relaxation is an estimate of performance after the selected architecture is instantiated and trained; the correspondence is an empirical part of the method.
+
+Hyperband allocates resources among configurations through successive elimination, and BOHB combines model-based proposals with a budget-allocation strategy \citep{hyperband2016,bohb2018}. These methods expose an important dependency in automated research: judging a configuration cheaply can accelerate discovery only when the cheaper signal is sufficiently informative about the target comparison. Early loss, short training runs, reduced datasets, and smaller models are different fidelity choices. A search method can become better at exploiting a cheap proxy without improving the expensive endpoint of interest.
+
+Population Based Training couples training with online selection and perturbation of hyperparameters \citep{pbt2017}. Stronger population members supply both parameter states and configuration information to descendants, so the inherited object includes a history-dependent training position. This differs from selecting a static configuration before training. It also means that a reported gain should be attributed to the combined intervention on weights, schedules, and population resource allocation unless experiments separate those components.
+
+AutoML-Zero expands the search target further, representing learning algorithms through low-level mathematical operations rather than only searching over predefined neural modules \citep{autozero2020}. Its experiments show that evolutionary search can discover recognizable learning mechanisms in the tested problem settings. The primitive instruction set, allowed program structure, mutation operators, and evaluation tasks still define the search problem. Reducing architectural prior structure changes where human design enters; it does not remove the need for an informative distribution of tests and a viable search process.
+
+In RSI-Opt the optimizer under study has a designer whose own instructions can change \citep{rsiopt}. A separate agent rewrites a policy comprising a prompt, a collection of procedures, tested code, and a schedule for intervening during training. An archive retains evaluated policies over five generations on three training tasks. A useful control would give both policy versions the same library of tested code. If the later policy still finds better optimizers on fresh objectives, the difference cannot be attributed solely to having started with more working implementations.
+
+These approaches explain how a system can acquire an improved means of learning without assuming an unrestricted ability to redesign itself. They also identify a practical route toward more ambitious recursion: make an improvement mechanism explicit, evaluate it across tasks, and test whether descendants improve the mechanism's subsequent productivity. The main difficulty then becomes the interaction between the cost of comparing research procedures and the benefit those procedures produce. That interaction motivates the evolutionary and open-ended constructions considered next.

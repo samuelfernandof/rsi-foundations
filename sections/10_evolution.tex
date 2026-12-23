@@ -1,0 +1,63 @@
+\section{Evolution, archives, and endogenous tasks}
+\label{sec:evolution}
+
+\subsection{The search distribution as inherited state}
+
+Evolutionary computation offers a natural representation of improvement when useful changes are discrete, non-differentiable, or evaluated through execution. A population stores candidate systems, variation produces alternatives, and selection allocates reproduction or evaluation opportunities. The inherited information is distributed across the population and its history. Replacing the current best program is only one possible update; retaining a less successful but behaviorally different program can also change which future candidates are reachable.
+
+NEAT demonstrates a way to evolve neural topology together with connection weights while protecting structural innovation through its population design \citep{neat2002}. Evolution strategies can instead optimize a parameterized policy through perturbations and aggregate returns, with large-scale parallel evaluation providing a different computational tradeoff from backpropagation through trajectories \citep{stochastic2017}. These are distinct search geometries. One changes the representational structure through explicit edits; the other can search a fixed parameterization using an estimate derived from perturbations. Their relevance to RSI lies in the ability to evaluate changes by consequences without requiring an analytic derivative of the entire system.
+
+Let $\mathcal A_t$ be an archive and $g_t$ a variation procedure. A general archive-based transition can be written
+\begin{equation}
+ s\sim\rho_t(\cdot\mid\mathcal A_t),\qquad
+ s'\sim g_t(\cdot\mid s,\mathcal A_t),\qquad
+ \mathcal A_{t+1}=\mathcal R_t(\mathcal A_t,s',\widehat J(s')).
+ \label{eq:archive}
+\end{equation}
+Here $\rho_t$ chooses parents, $\widehat J$ is the available evaluation, and $\mathcal R_t$ determines retention. An archive can change proposal behavior even when the code implementing $g_t$ is unchanged, because $g_t$ conditions on different parents or examples. This is one reason to define the effective improver functionally rather than identify it with a single source file.
+
+Nevertheless, a better archive and a better archive-management procedure are different interventions. The former supplies more useful starting points; the latter changes how starting points are selected or maintained. A clean experiment can compare the procedures with a common compatible archive, or compare archive states under a fixed procedure. Where both change together, the reported result concerns their joint effect. This distinction prevents the cumulative availability of useful examples from being attributed entirely to an improved search algorithm.
+
+\subsection{Diversity, stepping stones, and what selection preserves}
+
+Novelty search replaces immediate objective performance with a measure of behavioral difference, thereby permitting exploration through candidates that a greedy task score would reject \citep{novelty2011}. MAP-Elites preserves strong candidates across cells of a specified behavioral descriptor space \citep{mapelites2015}. In a schematic finite partition $\{B_j\}$ with descriptor $b(s)$, an occupied cell stores
+\begin{equation}
+ e_j\in\argmax_{s\in\mathcal A_t:\,b(s)\in B_j}\widehat J(s).
+\end{equation}
+This rule combines local quality with coverage of the chosen descriptors. The descriptors and partition determine which differences are protected. They are therefore part of the inductive bias of the search, not a neutral census of every potentially useful capability.
+
+The stepping-stone argument concerns future usefulness. A candidate that is weak on the current task may contain a representation or procedure from which a later useful change is easier to discover. Retaining it can be rational when this option value exceeds the cost of storage, retrieval, and evaluation. However, present diversity does not identify that option value automatically. A behavioral descriptor can reward distinctions that have little relation to future task competence, while a coarse descriptor can merge candidates with quite different improvement potential.
+
+Language-model mutation changes the distribution of reachable programs. Evolution through Large Models uses learned models to propose structured variations rather than treating every syntactic perturbation as equally plausible \citep{elm2022}. This imports a substantial prior over program structure and behavior into evolutionary search. An apparent improvement in evolutionary efficiency can consequently reflect the knowledge encoded by the mutation model, the use of the archive in prompting, the retention strategy, or an interaction among them. Measuring only the number of generations leaves those contributions unresolved.
+
+A simple search identity helps interpret some reported trajectories. If independent candidates each have probability $p$ of meeting a fixed criterion, the probability that at least one of $N$ candidates meets it is $1-(1-p)^N$. The success rate of the best discovered candidate can therefore rise while the proposal distribution remains unchanged. Real evolutionary candidates are dependent, but the example establishes a logical possibility: increasing best-so-far performance does not uniquely identify increasing candidate quality per unit resource. A stronger claim requires evidence that the candidate distribution or allocation policy improved, under a comparison that includes the search already performed.
+
+\subsection{Coevolving the environment and its solver}
+
+POET jointly maintains environments and agents, proposes new environments from existing ones, and tests whether solutions can transfer between them \citep{poet2019}. The retained state contains both challenges and ways of addressing them. Transfer makes the search more than a collection of isolated training runs: a policy produced in one environment can become a useful starting point elsewhere. Enhanced POET develops this approach further through mechanisms for continuing the production of challenges and solutions \citep{enhancedpoet2020}. These systems illustrate how an endogenous curriculum can expose a learner to a sequence that a fixed task sampler would rarely produce.
+
+\begin{figure}[tb]
+ \centering
+ \input{figures/archive_ecology.tex}
+ \caption{An archive can transmit both solutions and learning opportunities. Solid arrows represent generation, evaluation, and retention. The separate transfer path allows a solution discovered for one environment to seed adaptation in another. Changing archive contents and changing the procedures that manage the archive are distinct interventions. This schematic synthesizes archive search and environment coevolution; it is not a reproduction of a particular system's architecture.}
+ \label{fig:archiveecology}
+\end{figure}
+
+Unsupervised environment design formalizes an alternative objective for the task generator. If $V_e(\pi)$ is policy performance in environment $e$, the ideal regret of a learner is
+\begin{equation}
+ \operatorname{Regret}(e,\pi)=\sup_{\pi'\in\Pi}V_e(\pi')-V_e(\pi).
+ \label{eq:regret}
+\end{equation}
+Large regret identifies a gap between what the environment permits and what the learner achieves. It differs from low learner reward: an impossible environment can give low reward while offering little learnable gap. PAIRED approximates a regret-driven interaction through a protagonist, an antagonist, and an environment generator \citep{paired2020}. ACCEL combines regret-based selection with incremental edits to environments \citep{accel2022}. Their concrete objectives and training approximations should not be identified with an oracle calculation of the supremum in Equation~\eqref{eq:regret}.
+
+The RSI connection arises when the learner's changing abilities alter its future experience and that experience produces reusable competence. Whether the task-selection procedure itself improves is a further question. A fixed teacher policy can generate different tasks because its student changes. Conversely, a modified teacher can become better at discovering useful tasks even if the student has not yet improved. Controlled comparisons can freeze the learner-state input, exchange compatible teacher variants, or evaluate the teaching policy with fresh learners. Each intervention answers a different causal question.
+
+Self-play supplies another important source of endogenous difficulty. In AlphaZero's studied games, a learning system improves through play against its own evolving policy under fixed rules and a known outcome signal \citep{alphazero2017}. The environment supplies unusually strong validation: legal moves and game outcomes are mechanically specified. Extending the feedback principle to open-ended research requires a replacement for those reliable rules and outcomes. A generated research question may be ill-posed, a proposed experiment may be invalid, and a failure may reflect the evaluator rather than the solver.
+
+\subsection{Open-endedness as a property to be measured}
+
+Open-endedness concerns the continuing production of useful or interesting novelty, not simply an unbounded iteration counter. A process can generate infinitely many distinct strings by changing irrelevant comments in a program while its observable behavior remains fixed. Even behavioral novelty depends on the observation map: changing a trace identifier can create novelty under one descriptor and none under another. An empirical claim of open-ended capability growth therefore needs an operational relation between novelty, task relevance, and the persistence of earlier abilities.
+
+Hughes et al. argue for a central role of open-endedness in artificial superhuman intelligence \citep{openended2024}. For a foundations survey, this is best treated as a research thesis about sustained novelty and learning, with explicit criteria still needed in each implementation. A finite experiment can demonstrate continued discovery over its observed range and compare mechanisms that affect it. It cannot establish unlimited future novelty, and a finite plateau cannot establish that all alternative mechanisms would also plateau.
+
+The common contribution of evolutionary and curriculum-based methods is thus an expanded account of what a successor inherits. It may inherit a population of alternatives, a set of solvable challenges, transfer opportunities, or a selection policy, in addition to a task model. These forms of memory connect naturally to contemporary agents that externalize their procedures as prompts, tools, and code. The next question is how those artifacts become active components of later behavior.

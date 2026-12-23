@@ -1,0 +1,70 @@
+\section{Proof-directed self-modification}
+\label{sec:proof}
+
+\subsection{The G\"odel Machine as a decision about changing code}
+
+A G\"odel Machine places the search for useful rewrites inside the program being rewritten. The initial state contains an executable problem solver, a proof-search procedure, and axioms describing the relevant software, hardware, environment assumptions, and utility. A candidate rewrite is installed when the system finds the required proof that switching is preferable to continuing the current search \citep{schmidhuber2003}. The improvement mechanism is therefore an admissible improvement target.\footnote{The occurrence of ``G\"odel Machine'' in a contemporary system name does not establish that it implements the original proof-triggered switching criterion. The survey distinguishes the formal construction from empirical naming conventions.} This is the feature that distinguishes the construction from a fixed outer optimizer searching only over task policies.
+
+The decision can be expressed schematically as
+\begin{equation}
+ \T\vdash
+ U(s,\operatorname{switch}(q),E)
+ >U(s,\operatorname{continue},E).
+ \label{eq:switch}
+\end{equation}
+Here $s$ is the encoded current state, $q$ is a candidate switching program, $E$ is the modeled environment, and $\T$ is the theory in which the comparison is proved. The utility includes consequences of computation when those costs are represented in the formal setup. The notation is a simplified restatement of the proof obligation, not a replacement for the original machine's detailed timing and state axioms.
+
+The alternative on the right matters. Continuing means continuing the existing proof-search process, including the possibility that it later finds another rewrite. The original global-optimality argument is about this choice between switching now and retaining that continuation. It is not a theorem that the installed code dominates every conceivable program under every environment. The comparison is conditional on the formalized utility, the machine description, and the available proof. If the state or hardware model is wrong, the proof no longer has the intended interpretation in the physical implementation.
+
+\begin{figure}[t]
+\centering
+\input{figures/proof.tex}
+\caption{A proof-directed transition separates the proposed rewrite, the formal statement about its consequences, and the checker that licenses execution. The continuation includes future search, so the comparison accounts for the opportunity cost of switching. Semantic applicability depends on the correspondence between the axioms and the running system. This is a schematic analysis of the G\"odel Machine construction, not an implementation of it.}
+\label{fig:proof}
+\end{figure}
+
+There is a further logical distinction between consistency and semantic adequacy. A consistent theory does not prove both a statement and its negation. Consistency by itself does not make every axiom true of the intended hardware or environment. Consequently, using an internal derivation as a statement about actual deployment requires soundness for the relevant interpretation and a correct correspondence between formal and physical state. This observation does not invalidate the mathematical construction; it states the additional bridge required when interpreting an abstract result as an engineering assurance.
+
+Proof search also consumes the resources it is intended to improve. The original construction uses a bias over proof techniques and relates its search to universal-search ideas; prior work on ordered problem solving shows how earlier solutions can alter later search allocation \citep{oops2002,hutter2002}. A useful proof may exist but be too expensive to find before its opportunity disappears. The formal existence of a profitable rewrite, the provability of that profit, and its discoverability within the available budget are three different conditions.
+
+\subsection{What incompleteness does and does not prevent}
+
+G\"odel's incompleteness results concern sufficiently expressive, effectively axiomatized formal theories \citep{godel1931}. Under the relevant hypotheses, a consistent theory cannot settle every arithmetic truth, and it cannot establish its own consistency by the standard internal formalization. For proof-directed RSI, some useful changes can therefore remain unproved within the initial theory. Adding more computation does not resolve every such limitation: proof search cannot discover a proof absent from the theory.
+
+This leaves a large space of provable transformations. Incompleteness does not say that a theory can certify only trivial programs, that useful self-modification requires inconsistent reasoning, or that a successor must be fully understood in every respect before installation. It limits a demand for unrestricted completeness. Specific contracts can often be proved by restricted methods, and a predecessor can verify a certificate supplied by a computationally stronger search process without reproducing the search that found it.
+
+Hoare logic expresses this modular perspective through preconditions, programs, and postconditions \citep{hoare1969}. A statement $\{P\}\,q\,\{Q\}$ says that executions of $q$ beginning in states satisfying $P$ satisfy $Q$ upon termination, under partial-correctness semantics. A total-correctness claim additionally needs termination. These qualifications become important in self-modification: proving that any completed update preserves an invariant leaves open whether the update process completes, or whether it indefinitely delays productive behavior.
+
+\begin{proposition}[Finite compositional inheritance]
+Suppose $S_0$ satisfies an invariant $P$. For each installed transition $F_t$, suppose a sound checker certifies $\{P\}F_t\{P\}$, the actual execution matches the checked semantics, and the transition terminates. Then every state obtained after a finite number of installed transitions satisfies $P$.
+\end{proposition}
+\begin{proof}
+The base case holds by hypothesis. If $S_t$ satisfies $P$, soundness and semantic correspondence imply that the terminating execution of $F_t$ produces an $S_{t+1}$ satisfying $P$. Induction establishes the claim for every finite number of transitions.\end{proof}
+
+The proposition is a standard invariant argument. Its relevance is the location of its assumptions. It says nothing about whether $P$ expresses the intended objective, whether safe transitions can be found indefinitely, or whether the checker remains sound after its own modification. If the checker changes, a new argument is required for that change. If the meaning of the state changes, an invariant over the old representation needs a justified translation such as Equation~\eqref{eq:ontology}. Finite compositional inheritance is therefore a useful component of RSI assurance, with an explicit boundary.
+
+\subsection{The L\"obian obstacle}
+
+Successor trust becomes more difficult when the predecessor attempts to endorse the successor's general reasoning procedure. Let $\Box_{\T}\varphi$ abbreviate the arithmetic statement that $\varphi$ has a proof in $\T$. Under the standard derivability conditions for a sufficiently strong theory, L\"ob's theorem states
+\begin{equation}
+ \text{if }\T\vdash\bigl(\Box_{\T}\varphi\rightarrow\varphi\bigr),
+ \quad\text{then }\T\vdash\varphi.
+ \label{eq:lob}
+\end{equation}
+The implication concerns what $\T$ itself can prove. It does not say that an external observer cannot regard a theory as sound, or that an agent can never accept an individual proof \citep{lob1955}.
+
+The derivability conditions express that the theory can recognize proofs of its theorems, reason about modus ponens under the proof predicate, and represent the provability of provability. A diagonal sentence can then refer to the consequences of its own provability. This is why an apparently innocent general principle of internal self-endorsement can be much stronger than intended. Taking $\varphi$ to be false in Equation~\eqref{eq:lob} recovers the obstruction to proving the corresponding consistency statement, assuming the theory is consistent.
+
+In a self-modification setting, imagine a predecessor that accepts a successor only after proving that every action the successor can justify is acceptable. If the successor reasons with essentially the same proof system, this requirement can amount to an internal reflection principle of the forbidden kind. The predecessor may fail to endorse even a structurally similar successor. The problem is not that the successor demonstrably behaves badly; the chosen form of justification demands more self-trust than the predecessor's formal theory can supply.
+
+Tiling-agent work investigates constructions in which an agent approves related successors while avoiding naive versions of this obstacle \citep{tiling2013}. The relevant results concern specified logical formalisms and partially address rational coherence; they do not provide a general implementation of safe, probabilistic, self-improving intelligence. The practical lesson is to distinguish local certificates, restricted trust relations, and blanket endorsement of a successor's reasoning. These are different proof obligations with different possibilities of satisfaction.
+
+\subsection{Delegation, procrastination, and stronger successors}
+
+Fallenstein and Soares examine both the L\"obian obstacle and a procrastination paradox in formal models of embedded self-improvement \citep{selfreference2014}. A sequence of locally defensible delegations can keep transferring responsibility for an important action to a later agent. The desired action may then never occur. The issue exposes a gap between statements about successor acceptability and statements about eventual accomplishment. A chain of agents that each expects a successor to finish a task needs an argument about the chain's temporal behavior.
+
+A general response cannot simply require full simulation of every future successor. If a successor is intended to reason more effectively than its predecessor, reproducing its entire decision process may cost more than the predecessor can afford. Vingean reflection names the broader problem of justifying reliance on reasoning that cannot be followed in detail \citep{agenda2017}. Possible grounds include restricted certificates, known structural properties, empirical calibration, and bounds on consequences. Their adequacy depends on the task and the authority being delegated.
+
+This also clarifies the relationship between proof-directed designs and contemporary agents. An LLM can propose code changes and a separate checker can verify a limited property. That architecture is compatible with proof-assisted self-modification, but it becomes a G\"odel Machine in the strong original sense only if the specified self-referential decision and proof machinery are actually instantiated. A benchmark filter supplies empirical evidence under a task distribution. A formal proof supplies a statement under a theory and interpretation. Neither should be described as the other.
+
+The persistent open problem is therefore the combination of useful incompleteness and productive delegation. A system must be selective enough to preserve relevant constraints, permissive enough to admit beneficial changes, and efficient enough that the admission process does not consume the value created. Logic identifies why unrestricted self-endorsement is problematic; it also provides the means to formulate narrower relations that can be maintained across generations.

@@ -1,0 +1,67 @@
+\section{From successor guarantees to empirical evidence}
+\label{sec:evidence}
+
+\subsection{Three different objects of validation}
+
+A theorem about an update, a statistical estimate of its performance, and a semantic argument about what its objective represents answer different questions. Formal verification can show that an implementation satisfies a specified relation under stated assumptions. Statistical evaluation can estimate performance on a distribution under a sampling design. A semantic argument connects the relation or score to the intended property of interest. None automatically substitutes for the other two. A perfectly proved optimizer for a misspecified objective can reliably produce unwanted behavior; a persuasive benchmark gain can coexist with an unverified implementation; and an intuitively appropriate objective can be too expensive to evaluate accurately.
+
+Consider a fixed candidate $s'$ and baseline $s$ evaluated on independently sampled tasks $Z_1,\ldots,Z_n\sim\D$. Let the paired score difference be $Y_i=J(s',Z_i)-J(s,Z_i)$, with individual scores in $[0,1]$, hence $Y_i\in[-1,1]$. Hoeffding's inequality gives the two-sided guarantee
+\begin{equation}
+ \Prob\!\left(\left|\overline Y-\E Y\right|\ge\epsilon\right)
+ \le 2\exp(-n\epsilon^2/2).
+\end{equation}
+Consequently, with probability at least $1-\delta$,
+\begin{equation}
+ \E Y\ge\overline Y-\sqrt{\frac{2\log(2/\delta)}{n}}.
+ \label{eq:hoeffding}
+\end{equation}
+The derivation uses the range length two for a paired difference, not the range length one of each individual score \cite{hoeffding1963}. Shared task randomness is permitted by pairing; dependence across the $n$ observations requires separate treatment. The bound may be conservative, but its assumptions are visible.
+
+If the candidate is chosen after inspecting the same observations, this fixed-candidate guarantee no longer applies without an additional argument. Repeatedly selecting code against a visible benchmark can adapt the candidate to the evaluation procedure. Work on adaptive data analysis and reusable holdouts formalizes why ordinary estimates can become unreliable under such reuse \cite{adaptive2015,reusable2015}. For a self-modifying system, the adaptive process may also alter the prompts, test-generation strategy, evaluator, or retention rule. A claim that an improved system generates better successors therefore needs both a comparison of improvers and a defensible account of how the comparison data were isolated from selection.
+
+One interpretable design freezes two compatible improver variants, supplies comparable starting systems and budgets, and measures their successor distributions on previously withheld task families. This design tests a particular intervention on $g$ in the formalization of Section~\ref{sec:formal}. It does not require pretending that all components can be independently exchanged: where representations are entangled, the unit of comparison must include the compatible state. Repeated seeds, uncertainty intervals, and the accounting of rejected candidates then characterize variation and cost. These are methodological consequences of the estimand, not evidence that any existing implementation already meets it.
+
+\subsection{Repeated acceptance and the accumulation of error}
+
+Sequential updates introduce another distinction: confidence in one evaluation is not confidence in an indefinitely extended lineage. Suppose validation step $t$ is designed so that the conditional probability of a false improvement claim, given the past, is at most $\delta_t$. By taking expectations and applying a union bound,
+\begin{equation}
+ \Prob(\text{at least one false claim by }T)
+ \le\sum_{t=1}^{T}\delta_t.
+ \label{eq:union}
+\end{equation}
+The inequality does not require independence across steps. What it requires is that the conditional guarantee actually remain valid under the adaptive history. Fresh independent validation data for a candidate fixed conditional on that history can provide one route; repeatedly applying a fixed-sample formula to adaptively reused data does not.
+
+Statistical error levels should also be distinguished from the actual hazard of accepting a harmful transition. If this conditional hazard equals a constant $q$ at every step, conditional on no earlier harmful transition, then the probability of at least one harmful transition by $T$ is $1-(1-q)^T$. This identity follows by multiplying conditional survival probabilities, without an additional independence assumption. A summable schedule such as $q_t\le\delta/[t(t+1)]$ instead yields an upper bound of $\delta$ on the probability of any such transition. It does not make that probability zero, and the mathematics does not show how an implemented evaluator would achieve the stipulated hazard schedule.
+
+\begin{figure}[tb]
+ \centering
+ \includegraphics[width=.93\linewidth]{figures/validation.pdf}
+ \caption{Cumulative error illustrates a requirement on validation, not an estimated failure rate of an AI system. Constant conditional hazard $q=10^{-3}$ gives $1-(1-q)^T$. The summable illustrative schedule $q_t=\delta/[t(t+1)]$, $\delta=0.05$, has cumulative hazard bound $\delta T/(T+1)$; the plotted exact risk $1-\prod_{t=1}^T(1-q_t)$ lies below it. The horizontal axis is logarithmic. A statistical test's nominal error level is not automatically the hazard appearing in these equations.}
+ \label{fig:validation}
+\end{figure}
+
+Recent work on finite validation in recursive self-improvement investigates tensions between rejecting harmful updates and retaining beneficial ones \cite{limits2026}. Such results depend on the distinguishability of the modeled proposal distributions, the validation budget, and the selected safety criterion. The distinctions between zero probability of failure, a bounded probability of any failure, and almost surely finitely many failures are essential: these are mathematically different properties. A theorem for a particular stationary testing model cannot establish a universal impossibility of RSI across systems that change their information sources, restrict their successor class, or acquire stronger certificates. Conversely, an engineering claim of indefinite safe improvement needs more than a high average acceptance accuracy on a finite test set.
+
+The composition theorem for verified invariants in Section~\ref{sec:proof} and the probabilistic bounds here address different forms of evidence. Sound deterministic preservation of a correctly specified invariant composes under its assumptions. Statistical validation allocates a probability of error and inherits the fragility of its sampling model. Combining them can be useful: a proof checker may enforce a restricted memory or interface property while experiments estimate task gains. The combined claim must retain the boundaries of both components rather than describe all accepted updates as proved improvements.
+
+\subsection{What contemporary self-modification demonstrates}
+
+Recent systems turn several abstract distinctions into executable research designs. STOP uses a language-model-based program improver to improve its own scaffolding code. Its reported downstream transfer provides evidence that altering a search procedure can improve the programs it subsequently produces \cite{stop2024}. The underlying language model and utility interface remain externally supplied. This is an informative instance of meta-improvement within a specified architecture; whether it supports a broader claim depends on which part of the improvement process is included in the system boundary and what comparison is being made.
+
+The Darwin G\"odel Machine maintains a growing archive of modified coding agents and evaluates descendants empirically \cite{dgm2025}. Its connection to the original G\"odel Machine is an aspiration to useful self-change, not the inheritance of a proof-of-utility theorem. Archive search and selection provide a concrete means of exploring modifications, while the scaffolding that organizes that search supplies an important fixed component of the experimental design. Stronger task performance after successive modifications is valuable evidence about those modifications. It does not alone isolate improvement in the procedure that selects future modifications.
+
+HyperAgents allows an agent to edit both the code that solves tasks and the code that proposes later edits \citep{hyper2026}. Its component transfers ask which part of this pair accounts for a gain on a new task. A different experiment gives two editors the same target to modify \citep{waiting}. The first design can measure the yield of a search over many proposals. The second can detect whether an individual proposal has improved. Sections~\ref{sec:coding} and~\ref{sec:comparison} examine why their answers can differ.
+
+G\"odel Agent likewise studies language-model-driven modification of agent logic \cite{godelagent2025}. Promptbreeder evolves task prompts together with mutation prompts, showing that part of the machinery generating variation can itself be subject to variation \cite{promptbreeder2024}. These architectures differ in representation, persistence, selection, and evaluation. Their common relevance is the exposure of an improvement mechanism as an object the system can modify. Their differences matter because modifying source code, a mutation prompt, and learned weights can entail different compatibility constraints and resource costs.
+
+Evaluator modification makes the reference problem especially acute. The Red Queen G\"odel Machine investigates coevolution of an agent and its evaluator while using additional validation machinery \cite{rqgm2026}. When a scoring rule changes, scores before and after that change are not automatically on a common scale. A moving evaluator can discover weaknesses in earlier solutions, but it can also reward a newly convenient notion of success. An external reference or a justified calibration relation is needed to determine which occurred. A fixed external reference, in turn, becomes part of the boundary of what has been autonomously improved.
+
+These examples connect to broader self-evolving-agent surveys without reducing the literature to a ranked list of systems \cite{duan2026,agentsurvey2026}. Their evidential value lies in interventions and comparisons: what changed, what persisted, which component generated the next change, what resources it consumed, and what observation would distinguish real improvement from selection on an accommodating measure. A final score is one component of that account. It cannot carry all of the causal, semantic, and temporal claims associated with RSI.
+
+\subsection{The alignment problem inside the evaluator}
+
+The literature on concrete safety problems identifies failures of objectives, feedback, and distributional robustness that can be intensified when a system repeatedly acts on its own selection criteria \cite{concrete2016}. Work on reward tampering formalizes incentives to alter the mechanisms producing reward \cite{tampering2021}. Analyses of Goodhart effects distinguish ways in which optimization of a proxy can undermine its connection to the intended target \cite{goodhart2018}. These are related concerns, but they do not all require an agent to represent a deceptive goal. A succession process can systematically select undesirable variants through ordinary measurement error or misspecification.
+
+The possibility of learned internal optimizers adds a different hypothesis. Hubinger et al. distinguish the objective used by a training procedure from the objective that a learned optimization process might pursue \cite{mesa2019}. Applying this framework to RSI requires evidence that the relevant internal optimization structure exists in the system being analyzed. It should not be inferred merely from a complex behavior or an unexpected output. Where such a structure is present, however, preservation of the external training objective does not settle preservation of the learned optimizer's objective across successors.
+
+Control evaluations ask what a protocol can achieve even when some components are treated as untrusted \cite{control2024}. This is pertinent to self-modification because a useful guarantee may concern the acceptance process and its restricted authority rather than the complete intentions of every generated candidate. Yet a control protocol is itself a computational and institutional object with assumptions about monitoring, access, and distribution. If an RSI system changes that protocol, the justification for the original protocol does not transfer automatically. The same inherited-evidence problem reappears at the boundary meant to manage it.

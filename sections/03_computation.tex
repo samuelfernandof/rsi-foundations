@@ -1,0 +1,51 @@
+\section{Computability and the semantics of improvement}
+\label{sec:computation}
+
+\subsection{Self-reference supplies access, not a criterion of progress}
+
+The ability of a program to operate on a description of itself has a precise foundation in computability theory. In an acceptable enumeration $(\varphi_e)_{e\in\N}$ of partial computable functions, Kleene's second recursion theorem states that for every total computable transformation $f$ of program indices, there exists an index $e$ such that
+\begin{equation}
+ \varphi_e=\varphi_{f(e)}.
+ \label{eq:kleene}
+\end{equation}
+The equality is extensional: both programs compute the same partial function. It does not require their source strings or execution costs to be identical. This distinction is fundamental for RSI, where two programs can have the same input-output behavior and very different resource use. The fixed-point construction establishes the mathematical availability of self-reference; it does not order the resulting programs by usefulness \citep{kleene1938}.
+
+Practical source access is usually much less demanding. A process can read a repository, construct a modified copy, and arrange for that copy to run later. A self-hosting compiler can compile its own implementation. Neither operation requires a theorem about intelligence, and neither establishes that the resulting executable is better. The scientific question begins with the transformation and its consequences: whether behavior, cost, robustness, or future modification capability has changed according to the reference in Section~\ref{sec:formal}.
+
+Turing's analysis of computation and Church's undecidability result set the background for this distinction \citep{turing1936,church1936}. Programs can represent other programs and enumerate candidate reasoning procedures, yet no general algorithm decides every semantic question about the computations so represented. RSI inherits this limitation because its candidates can themselves be arbitrary programs. The fact that the evaluator and the candidate belong to the same system does not remove the limitation.
+
+\subsection{The scope of an impossibility result}
+
+Rice's theorem states that every nontrivial extensional property of partial computable functions is undecidable \citep{rice1953}. ``Nontrivial'' here means that the property holds for some functions and fails for others. It does not mean that the property is difficult or important in an informal engineering sense. The theorem concerns a total decision procedure over an unrestricted program class. It does not prohibit finding proofs for particular programs, checking bounded executions, or deciding properties in restricted languages.
+
+The obstruction can be made directly relevant to improvement without relying on an informal appeal to Rice's theorem. Consider a program evaluated by whether it eventually emits a distinguished success symbol. Let its value be one if the symbol is eventually emitted and zero otherwise, with no finite deadline. This is an intentionally unrestricted semantic objective.
+
+\begin{proposition}[An undecidable improvement comparison]
+No total computable procedure decides, for every program $q$, whether $q$ has strictly greater value under this objective than a fixed baseline that never emits the success symbol.
+\end{proposition}
+\begin{proof}
+Given a machine $M$ and input $x$, construct $q_{M,x}$ that simulates $M(x)$ and emits the success symbol exactly if that simulation halts. Its value exceeds the baseline's value exactly when $M(x)$ halts. A total decision procedure for the improvement comparison would therefore decide the halting problem.\end{proof}
+
+The absence of a deadline is doing essential work. With a fixed computable time limit, a finite task set, and deterministic execution, the stated success property can be decided by simulation. That restricted evaluator still leaves generalization to other tasks unresolved, but its finite execution semantics are decidable. Consequently, an argument that moves directly from undecidability to the impossibility of benchmark-based self-improvement changes the quantifiers of the theorem. The valid conclusion is that no universal total semantic assessor covers the unrestricted case.
+
+Formal verification exploits precisely the distinction between universal decision and particular certification. A verifier may accept a proposed program together with a certificate and reject all cases for which an appropriate certificate is not supplied. Such a verifier can be sound and incomplete. Incompleteness means that some valid programs lack an accepted certificate under the procedure, not that accepted certificates are unreliable. Proof-carrying code uses this separation between producing evidence and checking evidence to support safe code admission under a specified policy \citep{necula1997}.
+
+\subsection{Verification has its own computational complexity}
+
+Decidability is only the first boundary. An exhaustive bounded evaluator can be computationally prohibitive; a decidable proof obligation can remain intractable at useful scales. Cook's analysis of theorem-proving procedures provides the classical setting for this concern: efficient checking of a proposed certificate does not imply efficient discovery of a certificate for every satisfiable instance \citep{cook1971}. In RSI, candidate generation, proof search, execution testing, and generalization assessment can have different costs. Reporting only the inexpensive final check can hide the dominant cost of obtaining a candidate that passes it.
+
+There is also a distinction between a proof in a formal language and the execution that the proof is meant to describe. Compiler correctness, runtime behavior, hardware assumptions, and foreign-function interfaces participate in this connection. Leroy's verified compiler illustrates how substantial portions of the translation from source semantics to executable behavior can be covered by machine-checked arguments \citep{leroy2009}. Its relevance to RSI is methodological: expanding a trusted execution chain requires explicit proofs of preservation. It supplies neither a guarantee about arbitrary generated software nor a proof that a chosen application specification captures human intent.
+
+The corresponding research opportunity is modularity. A successor generator can search a broad space while a smaller, stable checker verifies limited obligations. A memory update can be checked for schema and provenance constraints without certifying every future use. An optimizer can supply a proof that a kernel preserves a numerical contract while performance is measured separately on specified hardware. These arrangements reduce the scope of each claim and allow different forms of evidence to be composed. Their effectiveness depends on the completeness of the interfaces and on the enforcement of the assumptions made by each check.
+
+\subsection{Speedup without a universal fastest successor}
+
+Blum's theory formalizes resource measures for partial computable functions and yields a striking warning about the phrase ``the optimal program'' \citep{blum1967}. For suitable total computable functions, every implementation can have another implementation with an arbitrarily prescribed computable asymptotic speedup, in the sense specified by the theorem. The result is existential over constructed functions and compares asymptotic resource behavior. It does not assert that every practical problem has an endless sequence of discoverable improvements, or that those improvements repay their discovery costs.
+
+Two distinctions follow. A task may admit further speedups without providing the current system an effective way to find them. A sequence of asymptotically faster programs may also be worse for the finite input sizes actually encountered. The constants, initialization costs, and distribution of inputs matter. These issues explain why resource-aware universal search uses explicit program priors and why proof-based systems can include computational costs in their utility, rather than treating asymptotic order as a complete practical objective.
+
+Hutter's algorithm for well-defined problems separates search for a provably correct program and time bound from execution of promising candidates \citep{hutter2002}. Its optimality is relative to the class and proof conditions used in that construction; large constants remain relevant to finite deployments. Schmidhuber's Optimal Ordered Problem Solver similarly allocates search according to a bias and can reuse earlier problem-solving code \citep{oops2002}. These are important predecessors of RSI because they make search effort and inherited computational structure explicit. They do not imply that arbitrary self-rewriting is automatically efficient.
+
+No-free-lunch results provide a complementary restriction on universal claims about optimization \citep{wolpert1997}. Under their averaging assumptions, aggregate superiority cannot be obtained without exploiting structure in the problem distribution. Practical learning succeeds by using such structure. An RSI procedure likewise needs a relationship between the modifications it can propose, the environments it encounters, and the evaluator that retains them. A general-purpose programming language enlarges the representable search space; it does not furnish an informative distribution over useful changes.
+
+The computability perspective therefore suggests a constructive interpretation of RSI. Specify a restricted successor space, identify the semantic properties that can be checked, expose the cost of discovering and validating changes, and measure the benefit on a stated distribution. Greater expressivity increases what the system might discover while also increasing the burden carried by search and justification. That tradeoff recurs in the idealized universal-agent models considered next.
