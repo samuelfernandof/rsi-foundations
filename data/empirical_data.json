@@ -1,0 +1,87 @@
+{
+  "GEPA": {
+    "source": "Agrawal et al., GEPA, v2, Table 1, PDF page 8. https://arxiv.org/abs/2507.19457v2",
+    "notes": "Qwen3 8B. Scores retain task-specific metrics; do not pool. Rollouts are allocated optimization budgets, not equal compute. No confidence intervals supplied in Table 1.",
+    "columns": [
+      "Task",
+      "GRPO score (0\u2013100)",
+      "GEPA score (0\u2013100)",
+      "GRPO allocated rollouts",
+      "GEPA allocated rollouts"
+    ],
+    "rows": [
+      [
+        "HotpotQA",
+        43.33,
+        62.33,
+        24000,
+        6871
+      ],
+      [
+        "IFBench",
+        35.88,
+        38.61,
+        24000,
+        3593
+      ],
+      [
+        "HoVer",
+        38.67,
+        52.33,
+        24000,
+        7051
+      ],
+      [
+        "PUPA",
+        86.66,
+        91.85,
+        24000,
+        2426
+      ],
+      [
+        "AIME-2025",
+        38.0,
+        32.0,
+        24000,
+        1839
+      ],
+      [
+        "LiveBench-Math",
+        51.26,
+        51.95,
+        24000,
+        1839
+      ]
+    ]
+  },
+  "HyperAgents": {
+    "source": "Zhang et al., Hyperagents, v2, Figure 4, PDF p. 13. https://arxiv.org/abs/2603.19461v2",
+    "notes": "Olympiad-level math grading after 200 iterations. Medians over 5 runs, 95% bootstrap CIs from 1000 resamples. Best agents selected on validation. Reported Wilcoxon signed-rank p > 0.05.",
+    "columns": [
+      "Initialization",
+      "Median test score",
+      "95% CI lower",
+      "95% CI upper",
+      "Iterations",
+      "Repeated runs"
+    ],
+    "rows": [
+      [
+        "Original",
+        0.61,
+        0.51,
+        0.68,
+        200,
+        5
+      ],
+      [
+        "Transfer",
+        0.64,
+        0.55,
+        0.72,
+        200,
+        5
+      ]
+    ]
+  }
+}
