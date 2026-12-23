@@ -1,4 +1,4 @@
-[![Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence. Successive agents inherit and revise their improvement procedures. The exponential curve is an illustrative scenario.](assets/RSI-Cover.png)](paper/RSI-Foundations.pdf)
+[![Recursive Self-Improvement: The Foundations of Self-Transforming Intelligence. Four generations of agents inherit and revise their improvement procedures. Below: formal foundations, experimental results and illustrative growth curves.](assets/RSI-Graphical-Abstract.png)](paper/RSI-Foundations.pdf)
 
 **[Paper](paper/RSI-Foundations.pdf)** · [Figures](figures/README.md) · [Data](data/) · [Bibliography](references.bib) · [Reproducibility](REPRODUCIBILITY.md) · [BibTeX](paper/citation.bib)
 
